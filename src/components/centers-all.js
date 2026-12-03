@@ -7,6 +7,7 @@
 
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader'
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer'
+import { createPinElement, getPinImageUrl } from '../utils/map-pins.js'
 
 // =============================================================================
 // SETTINGS — edit these values to configure the map
@@ -34,27 +35,7 @@ var CLUSTER_RADIUS = 60
 // How many list items to show per page (pagination)
 var ITEMS_PER_PAGE = 3
 
-// -----------------------------------------------------------------------------
-// PIN IMAGES — each pin type has its own image, size, and anchor point.
-// -----------------------------------------------------------------------------
-
-var COE_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/69a5829ede217c58b6303bb4_pin-coe-1.png',
-  size: [52, 52],
-  anchor: [26, 52],
-}
-
-var NCI_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/699cbe556ade1b088be0322b_pin-nci.png',
-  size: [32, 32],
-  anchor: [16, 32],
-}
-
-var COC_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/699cbe5541e827aa53093410_pin-coc.png',
-  size: [32, 32],
-  anchor: [16, 32],
-}
+// Pin artwork (shapes, colors, sizes) lives in src/utils/map-pins.js
 
 // Maps the select dropdown values to the API category field
 var CATEGORY_MAP = {
@@ -109,23 +90,6 @@ async function geocodeInput(input) {
         resolve(null)
       }
     })
-  })
-}
-
-function createGoogleMapsIcon(pinConfig) {
-  return {
-    url: pinConfig.imageUrl,
-    scaledSize: new google.maps.Size(pinConfig.size[0], pinConfig.size[1]),
-    anchor: new google.maps.Point(pinConfig.anchor[0], pinConfig.anchor[1]),
-  }
-}
-
-function createAdvancedPin(category) {
-  return new google.maps.marker.PinElement({
-    background: category === 'COE' ? '#BBCB32' : category === 'NCI' ? '#835A91' : '#235189',
-    borderColor: '#FFFFFF',
-    glyphColor: '#FFFFFF',
-    scale: category === 'COE' ? 1.5 : 1.0,
   })
 }
 
@@ -309,15 +273,10 @@ export default async function (component) {
   // 4. PREPARE THE PIN ICONS
   // --------------------------------------------------------------------------
 
-  var coeIcon = createGoogleMapsIcon(COE_PIN)
-  var nciIcon = createGoogleMapsIcon(NCI_PIN)
-  var cocIcon = createGoogleMapsIcon(COC_PIN)
-
+  // The list cards and info window use the same SVG pins as the map
+  // (see src/utils/map-pins.js).
   function getIconForCategory(category) {
-    if (category === 'COE') return coeIcon
-    if (category === 'NCI') return nciIcon
-    if (category === 'COC') return cocIcon
-    return coeIcon // fallback
+    return { url: getPinImageUrl(category) }
   }
 
   // --------------------------------------------------------------------------
@@ -334,6 +293,27 @@ export default async function (component) {
     '.gm-ui-hover-effect { display: none !important; }'
   document.head.appendChild(infoWindowStyle)
 
+  // When someone clicks, taps or presses Enter on a marker, the info window
+  // stays open until they close it (Escape, clicking the map, or opening
+  // another marker). Hover-only previews still close on mouse out.
+  var infoWindowPinned = false
+  var infoWindowMarker = null
+
+  map.addListener('click', function () {
+    closePinnedInfoWindow(false)
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closePinnedInfoWindow(true)
+    }
+  })
+
+  infoWindow.addListener('closeclick', function () {
+    infoWindowPinned = false
+    infoWindowMarker = null
+  })
+
   infoWindow.addListener('domready', function () {
     var iwContent = document.querySelector('.gm-style-iw')
     if (iwContent) {
@@ -341,6 +321,7 @@ export default async function (component) {
         clearTimeout(closeTimeout)
       }
       iwContent.onmouseout = function () {
+        if (infoWindowPinned) return
         closeTimeout = setTimeout(function () {
           infoWindow.close()
         }, 300)
@@ -471,17 +452,26 @@ export default async function (component) {
       var marker = new google.maps.marker.AdvancedMarkerElement({
         position: position,
         map: null,
-        content: createAdvancedPin(pin.category),
+        content: createPinElement(pin.category),
         collisionBehavior: collisionBehavior,
         zIndex: pin.category === 'COE' ? 1000 : pin.category === 'NCI' ? 500 : 100,
+        // Accessible name for screen readers, e.g. "Saint Francis Hospital, GO2 Center of Excellence"
+        title: pin.name + ', ' + (CATEGORY_LABELS[pin.category] || pin.category),
+        // Makes the marker focusable and fires gmp-click on click, tap, Enter or Space
+        gmpClickable: true,
       })
 
-      marker.element.addEventListener('mouseenter', createMarkerClickHandler(marker, pin))
+      // Hover still previews the info window for mouse users
+      marker.element.addEventListener('mouseenter', createMarkerHoverHandler(marker, pin))
       marker.element.addEventListener('mouseleave', function () {
+        if (infoWindowPinned) return
         closeTimeout = setTimeout(function () {
           infoWindow.close()
         }, 300)
       })
+
+      // Click, tap or keyboard opens the info window and keeps it open
+      marker.addEventListener('gmp-click', createMarkerClickHandler(marker, pin))
 
       currentMarkers.push(marker)
       bounds.extend(position)
@@ -570,7 +560,7 @@ export default async function (component) {
       var iconElement = listItem.querySelector('[data-center="icon"]')
       if (iconElement) {
         iconElement.src = pinIcon.url
-        iconElement.alt = 'Map pin'
+        iconElement.alt = '' // decorative: the card's type text says the same thing
       }
 
       var imageElement = listItem.querySelector('[data-center="image"]')
@@ -763,7 +753,7 @@ export default async function (component) {
     var iconElement = item.querySelector('[data-center="icon"]')
     if (iconElement) {
       iconElement.src = pinIcon.url
-      iconElement.alt = 'Map pin'
+      iconElement.alt = '' // decorative: the card's type text says the same thing
     }
 
     var imageElement = item.querySelector('[data-center="image"]')
@@ -837,11 +827,35 @@ export default async function (component) {
     }
   }
 
+  function createMarkerHoverHandler(marker, pin) {
+    return function () {
+      clearTimeout(closeTimeout)
+      // Don't replace an info window someone opened on purpose
+      if (infoWindowPinned) return
+      infoWindow.setContent(buildInfoWindowElement(pin))
+      infoWindow.open({ map: map, anchor: marker, shouldFocus: false })
+    }
+  }
+
   function createMarkerClickHandler(marker, pin) {
     return function () {
       clearTimeout(closeTimeout)
+      infoWindowPinned = true
+      infoWindowMarker = marker
       infoWindow.setContent(buildInfoWindowElement(pin))
-      infoWindow.open({ map: map, anchor: marker })
+      // shouldFocus moves keyboard focus into the info window
+      infoWindow.open({ map: map, anchor: marker, shouldFocus: true })
+    }
+  }
+
+  function closePinnedInfoWindow(returnFocus) {
+    if (!infoWindowPinned) return
+    var marker = infoWindowMarker
+    infoWindowPinned = false
+    infoWindowMarker = null
+    infoWindow.close()
+    if (returnFocus && marker && marker.element) {
+      marker.element.focus()
     }
   }
 

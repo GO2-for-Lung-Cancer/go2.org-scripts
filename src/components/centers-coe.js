@@ -7,6 +7,7 @@
 
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader'
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer'
+import { createPinElement, getPinImageUrl } from '../utils/map-pins.js'
 
 // =============================================================================
 // SETTINGS — edit these values to configure the map
@@ -37,32 +38,7 @@ var CLUSTER_RADIUS = 60
 // How many list items to show per page (pagination)
 var ITEMS_PER_PAGE = 3
 
-// -----------------------------------------------------------------------------
-// PIN IMAGES — each pin type has its own image, size, and anchor point.
-//
-// "size" is [width, height] in pixels — how big the pin appears on the map.
-// "anchor" is [x, y] — which pixel of the image sits on the exact map
-// coordinate. For a typical pin shape, use [width/2, height] so the bottom
-// center of the image touches the location.
-// -----------------------------------------------------------------------------
-
-var COE_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/69a5829ede217c58b6303bb4_pin-coe-1.png',
-  size: [52, 52],
-  anchor: [26, 52],
-}
-
-var NCI_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/699cbe556ade1b088be0322b_pin-nci.png',
-  size: [32, 32],
-  anchor: [16, 32],
-}
-
-var COC_PIN = {
-  imageUrl: 'https://cdn.prod.website-files.com/685abc7fe66bf3b67a6af38e/699cbe5541e827aa53093410_pin-coc.png',
-  size: [32, 32],
-  anchor: [16, 32],
-}
+// Pin artwork (shapes, colors, sizes) lives in src/utils/map-pins.js
 
 // -----------------------------------------------------------------------------
 // DESIGNATION LABELS — human-readable names for the designation types
@@ -130,30 +106,9 @@ async function geocodeInput(input) {
 }
 
 /**
- * Takes a pin config (like COE_PIN) and turns it into a Google Maps icon object.
- * Google Maps needs icons in a specific format — this does that conversion.
- */
-function createGoogleMapsIcon(pinConfig) {
-  return {
-    url: pinConfig.imageUrl,
-    scaledSize: new google.maps.Size(pinConfig.size[0], pinConfig.size[1]),
-    anchor: new google.maps.Point(pinConfig.anchor[0], pinConfig.anchor[1]),
-  }
-}
-
-/**
  * Creates the SVG bubble shown when multiple pins are clustered together.
  * It's a white circle with a blue border and the count number inside.
  */
-function createAdvancedPin() {
-  return new google.maps.marker.PinElement({
-    background: '#BBCB32',
-    borderColor: '#FFFFFF',
-    glyphColor: '#FFFFFF',
-    scale: 1.5,
-  })
-}
-
 function createClusterSvg(count) {
   var numberOfDigits = String(count).length
   var bubbleSize = 36
@@ -449,16 +404,11 @@ export default async function (component) {
 
   // --------------------------------------------------------------------------
   // 4. PREPARE THE PIN ICONS
-  //    Convert our simple pin configs into the format Google Maps expects.
+  //    Every center on this map is a GO2 Center of Excellence, so the list
+  //    cards and info window use the COE pin (see src/utils/map-pins.js).
   // --------------------------------------------------------------------------
 
-  var coeIcon = createGoogleMapsIcon(COE_PIN)
-  var nciIcon = createGoogleMapsIcon(NCI_PIN)
-  var cocIcon = createGoogleMapsIcon(COC_PIN)
-
-  // This is the icon used for all markers right now.
-  // TODO: assign the correct icon per facility once the logic is defined.
-  var defaultIcon = coeIcon
+  var defaultIcon = { url: getPinImageUrl('COE') }
 
   // --------------------------------------------------------------------------
   // 5. CREATE A SHARED INFO WINDOW
@@ -476,6 +426,27 @@ export default async function (component) {
     '.gm-ui-hover-effect { display: none !important; }'
   document.head.appendChild(infoWindowStyle)
 
+  // When someone clicks, taps or presses Enter on a marker, the info window
+  // stays open until they close it (Escape, clicking the map, or opening
+  // another marker). Hover-only previews still close on mouse out.
+  var infoWindowPinned = false
+  var infoWindowMarker = null
+
+  map.addListener('click', function () {
+    closePinnedInfoWindow(false)
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closePinnedInfoWindow(true)
+    }
+  })
+
+  infoWindow.addListener('closeclick', function () {
+    infoWindowPinned = false
+    infoWindowMarker = null
+  })
+
   // Keep the info window open when the user hovers over it
   infoWindow.addListener('domready', function () {
     var iwContent = document.querySelector('.gm-style-iw')
@@ -484,6 +455,7 @@ export default async function (component) {
         clearTimeout(closeTimeout)
       }
       iwContent.onmouseout = function () {
+        if (infoWindowPinned) return
         closeTimeout = setTimeout(function () {
           infoWindow.close()
         }, 300)
@@ -701,17 +673,26 @@ export default async function (component) {
       var marker = new google.maps.marker.AdvancedMarkerElement({
         position: position,
         map: null,
-        content: createAdvancedPin(),
+        content: createPinElement('COE'),
         collisionBehavior: google.maps.CollisionBehavior.REQUIRED_AND_HIDES_OPTIONAL,
         zIndex: 1000,
+        // Accessible name for screen readers, e.g. "Saint Francis Hospital, GO2 Center of Excellence"
+        title: pin.name + ', GO2 Center of Excellence',
+        // Makes the marker focusable and fires gmp-click on click, tap, Enter or Space
+        gmpClickable: true,
       })
 
-      marker.element.addEventListener('mouseenter', createMarkerClickHandler(marker, pin))
+      // Hover still previews the info window for mouse users
+      marker.element.addEventListener('mouseenter', createMarkerHoverHandler(marker, pin))
       marker.element.addEventListener('mouseleave', function () {
+        if (infoWindowPinned) return
         closeTimeout = setTimeout(function () {
           infoWindow.close()
         }, 300)
       })
+
+      // Click, tap or keyboard opens the info window and keeps it open
+      marker.addEventListener('gmp-click', createMarkerClickHandler(marker, pin))
 
       currentMarkers.push(marker)
       bounds.extend(position)
@@ -800,7 +781,7 @@ export default async function (component) {
       var iconElement = listItem.querySelector('[data-center="icon"]')
       if (iconElement) {
         iconElement.src = defaultIcon.url
-        iconElement.alt = 'Map pin'
+        iconElement.alt = '' // decorative
       }
 
       var imageElement = listItem.querySelector('[data-center="image"]')
@@ -990,7 +971,7 @@ export default async function (component) {
     var iconElement = item.querySelector('[data-center="icon"]')
     if (iconElement) {
       iconElement.src = defaultIcon.url
-      iconElement.alt = 'Map pin'
+      iconElement.alt = '' // decorative
     }
 
     var imageElement = item.querySelector('[data-center="image"]')
@@ -1078,11 +1059,35 @@ export default async function (component) {
     }
   }
 
+  function createMarkerHoverHandler(marker, pin) {
+    return function () {
+      clearTimeout(closeTimeout)
+      // Don't replace an info window someone opened on purpose
+      if (infoWindowPinned) return
+      infoWindow.setContent(buildInfoWindowElement(pin))
+      infoWindow.open({ map: map, anchor: marker, shouldFocus: false })
+    }
+  }
+
   function createMarkerClickHandler(marker, pin) {
     return function () {
       clearTimeout(closeTimeout)
+      infoWindowPinned = true
+      infoWindowMarker = marker
       infoWindow.setContent(buildInfoWindowElement(pin))
-      infoWindow.open({ map: map, anchor: marker })
+      // shouldFocus moves keyboard focus into the info window
+      infoWindow.open({ map: map, anchor: marker, shouldFocus: true })
+    }
+  }
+
+  function closePinnedInfoWindow(returnFocus) {
+    if (!infoWindowPinned) return
+    var marker = infoWindowMarker
+    infoWindowPinned = false
+    infoWindowMarker = null
+    infoWindow.close()
+    if (returnFocus && marker && marker.element) {
+      marker.element.focus()
     }
   }
 
