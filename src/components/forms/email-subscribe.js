@@ -1,4 +1,14 @@
-import { setButtonLoading, resetButton, hideFail, showFail, showSuccess, hideForm } from '../../utils/functions'
+import {
+  setButtonLoading,
+  resetButton,
+  hideFail,
+  showFail,
+  showSuccess,
+  hideForm,
+  postToWebhook,
+  acquireBusy,
+  bindSubmit,
+} from '../../utils/functions'
 
 import validator from 'validator'
 
@@ -18,23 +28,18 @@ export default function (component) {
     const failEl = formInstance.querySelector('.w-form-fail')
     const formEl = formInstance.querySelector('form')
 
-    formInstance.addEventListener('click', async (e) => {
-      const target = e.target
-      const submitBtn = target.closest('[data-form="submit-btn"]')
-      const buttonText = target.closest('.button_text')
+    if (!formEl) return
 
-      // SUBMIT BUTTON HANDLER
-      if (submitBtn || (buttonText && submitBtn)) {
-        e.preventDefault()
-        e.stopImmediatePropagation()
+    bindSubmit(formInstance, formEl, async (submitBtn) => {
+      const release = acquireBusy(formInstance)
+      if (!release) return
 
-        // Hide fail element on button press (validations will rerun)
+      try {
         hideFail(failEl)
 
         const emailInput = formEl.querySelector('input[name="email"]')
-        const email = emailInput ? emailInput.value : ''
+        const email = emailInput ? emailInput.value.trim() : ''
 
-        // Clear any existing error
         formInstance.querySelectorAll('.validation-error').forEach((el) => el.remove())
 
         if (!validator.isEmail(email)) {
@@ -53,31 +58,22 @@ export default function (component) {
           return
         }
 
-        // Set loading state
-        const submitBtnTextEl = submitBtn.querySelector('.button_text') || submitBtn.firstChild
+        const submitBtnTextEl = submitBtn?.querySelector('.button_text') || submitBtn?.firstChild
         const submitBtnInitialText = submitBtnTextEl?.textContent || 'Submit'
-        setButtonLoading(submitBtn)
+        if (submitBtn) setButtonLoading(submitBtn)
 
-        fetch(webhookAddress, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, tag }),
-        })
-          .then((response) => {
-            if (!response.ok) throw new Error('Submission failed')
-            return response.json()
-          })
-          .then((data) => {
-            hideForm(formEl)
-            showSuccess(successEl)
-          })
-          .catch((error) => {
-            console.error('Submit fetch error:', error)
-            showFail(failEl)
-          })
-          .finally(() => {
-            resetButton(submitBtn, submitBtnInitialText)
-          })
+        try {
+          await postToWebhook(webhookAddress, { email, tag })
+          hideForm(formEl)
+          showSuccess(successEl)
+        } catch (error) {
+          console.error('Submit fetch error:', error)
+          showFail(failEl)
+        } finally {
+          if (submitBtn) resetButton(submitBtn, submitBtnInitialText)
+        }
+      } finally {
+        release()
       }
     })
   })
