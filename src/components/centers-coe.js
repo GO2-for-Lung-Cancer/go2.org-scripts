@@ -86,7 +86,7 @@ var geocoder = null
 async function geocodeInput(input) {
   if (!geocoder) geocoder = new google.maps.Geocoder()
   return new Promise(function (resolve) {
-    geocoder.geocode({ address: input }, function (results, status) {
+    geocoder.geocode({ address: input, componentRestrictions: { country: 'US' } }, function (results, status) {
       if (status === 'OK' && results.length > 0) {
         var result = results[0]
         var location = result.geometry.location
