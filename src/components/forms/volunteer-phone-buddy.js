@@ -12,7 +12,10 @@ import {
   hideForm,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
+import isPostalCode from 'validator/es/lib/isPostalCode'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -101,14 +104,14 @@ export default function (component) {
         switch (currentStepIndex) {
           case 0:
             // First step validations
-            if (validator.isEmpty(stepInputsData['Volunteer-Phone-Buddy-Name'] || '')) {
+            if (isEmpty(stepInputsData['Volunteer-Phone-Buddy-Name'] || '')) {
               errors.push({
                 fieldName: 'Volunteer-Phone-Buddy-Name',
                 error: 'Enter your full name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (!validator.isEmail(stepInputsData['Volunteer-Phone-Buddy-Email'] || '')) {
+            if (!isEmail(stepInputsData['Volunteer-Phone-Buddy-Email'] || '')) {
               errors.push({
                 fieldName: 'Volunteer-Phone-Buddy-Email',
                 error: 'Enter a valid email address (example: name@email.com)',
@@ -116,7 +119,7 @@ export default function (component) {
               })
             }
             const phone = stepInputsData['Volunteer-Phone-Buddy-Phone'] || ''
-            if (!validator.isMobilePhone(phone, 'any')) {
+            if (!isMobilePhone(phone, 'any')) {
               errors.push({
                 fieldName: 'Volunteer-Phone-Buddy-Phone',
                 error: 'Enter a valid phone number (include area code)',
@@ -204,7 +207,7 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        if (!validator.isPostalCode(String(submitInputsData?.['Volunteer-Phone-Buddy-Zip-Code'] || ''), 'any')) {
+        if (!isPostalCode(String(submitInputsData?.['Volunteer-Phone-Buddy-Zip-Code'] || ''), 'any')) {
           errors.push({
             fieldName: 'Volunteer-Phone-Buddy-Zip-Code',
             error: 'Enter a valid ZIP or postal code',
@@ -212,7 +215,7 @@ export default function (component) {
           })
         }
 
-        if ('Other-cancer-type' in submitInputsData && validator.isEmpty(submitInputsData['Other-cancer-type'] || '')) {
+        if ('Other-cancer-type' in submitInputsData && isEmpty(submitInputsData['Other-cancer-type'] || '')) {
           errors.push({
             fieldName: 'Other-cancer-type',
             error: 'Tell us what type of cancer you have',
@@ -222,7 +225,7 @@ export default function (component) {
 
         if (
           'Volunteer-Other-treatment' in submitInputsData &&
-          validator.isEmpty(submitInputsData['Volunteer-Other-treatment'] || '')
+          isEmpty(submitInputsData['Volunteer-Other-treatment'] || '')
         ) {
           errors.push({
             fieldName: 'Volunteer-Other-treatment',
@@ -233,7 +236,7 @@ export default function (component) {
 
         if (
           'Volunteer-Other-way-of-hearing-about-GO2' in submitInputsData &&
-          validator.isEmpty(submitInputsData['Volunteer-Other-way-of-hearing-about-GO2'] || '')
+          isEmpty(submitInputsData['Volunteer-Other-way-of-hearing-about-GO2'] || '')
         ) {
           errors.push({
             fieldName: 'Volunteer-Other-way-of-hearing-about-GO2',

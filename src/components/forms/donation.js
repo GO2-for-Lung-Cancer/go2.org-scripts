@@ -1,5 +1,3 @@
-import { comma } from 'postcss/lib/list'
-
 const FU_DEBUG = true
 function dlog(...args) {
   if (!FU_DEBUG) return

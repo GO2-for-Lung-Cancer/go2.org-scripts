@@ -13,7 +13,9 @@ import {
   dependentFieldsForSelect,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isPostalCode from 'validator/es/lib/isPostalCode'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -92,21 +94,21 @@ export default function (component) {
         switch (currentStepIndex) {
           case 0:
             // First step validations
-            if (validator.isEmpty(stepInputsData['first-name'] || '')) {
+            if (isEmpty(stepInputsData['first-name'] || '')) {
               errors.push({
                 fieldName: 'first-name',
                 error: 'Enter your first name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (validator.isEmpty(stepInputsData['last-name'] || '')) {
+            if (isEmpty(stepInputsData['last-name'] || '')) {
               errors.push({
                 fieldName: 'last-name',
                 error: 'Enter your last name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (!validator.isEmail(stepInputsData['email'] || '')) {
+            if (!isEmail(stepInputsData['email'] || '')) {
               errors.push({
                 fieldName: 'email',
                 error: 'Enter a valid email address (example: name@email.com)',
@@ -195,7 +197,7 @@ export default function (component) {
 
         if (
           'other-connection-to-lung-cancer' in submitInputsData &&
-          validator.isEmpty(submitInputsData['other-connection-to-lung-cancer'] || '')
+          isEmpty(submitInputsData['other-connection-to-lung-cancer'] || '')
         ) {
           errors.push({
             fieldName: 'other-connection-to-lung-cancer',
@@ -204,7 +206,7 @@ export default function (component) {
           })
         }
 
-        if ('other-interests' in submitInputsData && validator.isEmpty(submitInputsData['other-interests'] || '')) {
+        if ('other-interests' in submitInputsData && isEmpty(submitInputsData['other-interests'] || '')) {
           errors.push({
             fieldName: 'other-interests',
             error: 'Tell us what are your interests',
@@ -216,7 +218,7 @@ export default function (component) {
         const streetAddressWrapper = streetAddressInput.closest('[data-depends-on]')
         const validateStreetAddress = streetAddressWrapper.getAttribute('data-active') === 'true'
         const streetAddress = submitInputsData['street-address'] ?? ''
-        if (validateStreetAddress && validator.isEmpty(streetAddress)) {
+        if (validateStreetAddress && isEmpty(streetAddress)) {
           errors.push({
             fieldName: 'street-address',
             error: 'Enter a valid street address',
@@ -228,7 +230,7 @@ export default function (component) {
         const cityWrapper = cityInput.closest('[data-depends-on]')
         const validateCity = cityWrapper.getAttribute('data-active') === 'true'
         const city = submitInputsData['city'] ?? ''
-        if (validateCity && validator.isEmpty(city)) {
+        if (validateCity && isEmpty(city)) {
           errors.push({
             fieldName: 'city',
             error: 'Enter a valid city name',
@@ -240,7 +242,7 @@ export default function (component) {
         const zipCodeWrapper = zipCodeInput.closest('[data-depends-on]')
         const validateZipCode = zipCodeWrapper.getAttribute('data-active') === 'true'
         const zipCode = submitInputsData['zip-code'] ?? ''
-        if (validateZipCode && !validator.isPostalCode(String(zipCode), 'any')) {
+        if (validateZipCode && !isPostalCode(String(zipCode), 'any')) {
           errors.push({
             fieldName: 'zip-code',
             error: 'Enter a valid ZIP or postal code',

@@ -1,5 +1,7 @@
-import Swiper from 'swiper/bundle'
-import 'swiper/css/bundle'
+import Swiper from 'swiper'
+import { Navigation, Autoplay } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/navigation'
 
 export default function (component) {
   const root = component.closest('.testimonials_component') || document
@@ -9,6 +11,7 @@ export default function (component) {
   if (!nextArrow || !prevArrow) return
 
   new Swiper(component, {
+    modules: [Navigation, Autoplay],
     loop: true,
 
     slidesPerView: 1.1,

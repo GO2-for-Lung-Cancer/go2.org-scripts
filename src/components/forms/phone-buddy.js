@@ -12,7 +12,10 @@ import {
   hideForm,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
+import isPostalCode from 'validator/es/lib/isPostalCode'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -101,21 +104,21 @@ export default function (component) {
         switch (currentStepIndex) {
           case 0:
             // First step validations
-            if (validator.isEmpty(stepInputsData['Phone-Buddy-First-Name'] || '')) {
+            if (isEmpty(stepInputsData['Phone-Buddy-First-Name'] || '')) {
               errors.push({
                 fieldName: 'Phone-Buddy-First-Name',
                 error: 'Enter your first name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (validator.isEmpty(stepInputsData['Phone-Buddy-Last-Name'] || '')) {
+            if (isEmpty(stepInputsData['Phone-Buddy-Last-Name'] || '')) {
               errors.push({
                 fieldName: 'Phone-Buddy-Last-Name',
                 error: 'Enter your last name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (!validator.isEmail(stepInputsData['Phone-Buddy-Email'] || '')) {
+            if (!isEmail(stepInputsData['Phone-Buddy-Email'] || '')) {
               errors.push({
                 fieldName: 'Phone-Buddy-Email',
                 error: 'Enter a valid email address (example: name@email.com)',
@@ -123,7 +126,7 @@ export default function (component) {
               })
             }
             const phone = stepInputsData['Phone-Buddy-Phone'] || ''
-            if (!validator.isMobilePhone(phone, 'any')) {
+            if (!isMobilePhone(phone, 'any')) {
               errors.push({
                 fieldName: 'Phone-Buddy-Phone',
                 error: 'Enter a valid phone number (include area code)',
@@ -212,7 +215,7 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        if (!validator.isPostalCode(String(submitInputsData?.['Phone-Buddy-Zip-Code'] || ''), 'any')) {
+        if (!isPostalCode(String(submitInputsData?.['Phone-Buddy-Zip-Code'] || ''), 'any')) {
           errors.push({
             fieldName: 'Phone-Buddy-Zip-Code',
             error: 'Enter a valid ZIP or postal code',
@@ -220,7 +223,7 @@ export default function (component) {
           })
         }
 
-        if ('Other-cancer-type' in submitInputsData && validator.isEmpty(submitInputsData['Other-cancer-type'] || '')) {
+        if ('Other-cancer-type' in submitInputsData && isEmpty(submitInputsData['Other-cancer-type'] || '')) {
           errors.push({
             fieldName: 'Other-cancer-type',
             error: 'Tell us what type of cancer you have',
@@ -228,7 +231,7 @@ export default function (component) {
           })
         }
 
-        if ('Other-treatment' in submitInputsData && validator.isEmpty(submitInputsData['Other-treatment'] || '')) {
+        if ('Other-treatment' in submitInputsData && isEmpty(submitInputsData['Other-treatment'] || '')) {
           errors.push({
             fieldName: 'Other-treatment',
             error: 'Specify the treatment you received',
@@ -238,7 +241,7 @@ export default function (component) {
 
         if (
           'Other-way-of-hearing-about-GO2' in submitInputsData &&
-          validator.isEmpty(submitInputsData['Other-way-of-hearing-about-GO2'] || '')
+          isEmpty(submitInputsData['Other-way-of-hearing-about-GO2'] || '')
         ) {
           errors.push({
             fieldName: 'Other-way-of-hearing-about-GO2',
