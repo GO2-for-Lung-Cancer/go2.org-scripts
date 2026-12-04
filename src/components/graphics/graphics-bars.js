@@ -1,6 +1,7 @@
 import * as am5 from '@amcharts/amcharts5'
 import * as am5xy from '@amcharts/amcharts5/xy'
 import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { describeChart } from '../../utils/a11y.js'
 
 /**
  *
@@ -188,6 +189,12 @@ export default async function (component) {
 
       series.data.setAll(data)
       xAxis.data.setAll(data)
+
+      describeChart(
+        el,
+        el.getAttribute('aria-label') || 'Bar chart',
+        data.map((d) => ({ label: d.category, value: d.value }))
+      )
 
       series.appear(1000)
       chart.appear(1000, 100)

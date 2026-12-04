@@ -160,6 +160,16 @@ export default function initTabs(component) {
         })
       }
 
+      // Keep aria-expanded on each header in step with which item is open
+      function headerFor(item) {
+        return item.querySelector('.tab-content__item-main') || item
+      }
+      function syncExpanded() {
+        contentItems.forEach((item) => {
+          headerFor(item).setAttribute('aria-expanded', item.classList.contains('active') ? 'true' : 'false')
+        })
+      }
+
       function openTab(index) {
         const incomingContent = contentItems[index]
         const incomingVisual = visualItems[index]
@@ -171,6 +181,7 @@ export default function initTabs(component) {
 
         incomingContent.classList.add('active')
         incomingVisual.classList.add('active')
+        syncExpanded()
 
         if (isDesktop()) {
           const restore = openDetailsForMeasure(incomingContent)
@@ -207,6 +218,7 @@ export default function initTabs(component) {
           onComplete: () => {
             activeContent.classList.remove('active')
             activeContent = null
+            syncExpanded()
             isAnimating = false
             if (isDesktop()) gsap.delayedCall(0, recomputeHeight)
           },
@@ -247,6 +259,7 @@ export default function initTabs(component) {
         h.style.cursor = 'pointer'
         h.setAttribute('role', 'button')
         h.setAttribute('tabindex', '0')
+        h.setAttribute('aria-expanded', 'false')
         h.addEventListener('click', onHeaderClick)
         h.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {

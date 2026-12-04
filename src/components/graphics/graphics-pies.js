@@ -1,6 +1,7 @@
 import * as am5 from '@amcharts/amcharts5'
 import * as am5percent from '@amcharts/amcharts5/percent'
 import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { describeChart } from '../../utils/a11y.js'
 
 /**
  * @param {HTMLElement} component
@@ -35,6 +36,12 @@ export default async function (component) {
     ]
 
     const enableLinks = el.getAttribute('data-graphic-links') !== 'false'
+
+    describeChart(
+      el,
+      el.getAttribute('aria-label') || 'Pie chart',
+      data.map((d) => ({ label: d.type, value: d.value, url: enableLinks ? d.url : '' }))
+    )
 
     if (chartType === 'pie') {
       createDynamicPieChart({

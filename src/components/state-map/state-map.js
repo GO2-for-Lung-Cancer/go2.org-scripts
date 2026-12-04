@@ -1,6 +1,7 @@
 // src/components/state-map/state-map.js
 
 import stateMapHtmlUrl from '../../state-map/state-map-element.html'
+import { VISUALLY_HIDDEN } from '../../utils/a11y.js'
 
 /**
  * @param {HTMLElement} component
@@ -572,8 +573,39 @@ function initStateMap() {
       }
     }
 
+    // The map only works with a mouse, so add a visually hidden list with
+    // every state's score for screen reader users, and hide the drawing itself.
+    function addTextAlternative() {
+      var wrapper = document.getElementById(wrapperId)
+      if (!wrapper || wrapper.nextElementSibling?.dataset?.stateMapText === 'true') return
+
+      var box = document.createElement('div')
+      box.dataset.stateMapText = 'true'
+      box.style.cssText = VISUALLY_HIDDEN
+
+      var heading = document.createElement('p')
+      heading.textContent = 'GO2 CCC Lung Score by state'
+      box.appendChild(heading)
+
+      var list = document.createElement('ul')
+      Object.keys(stateLungScores)
+        .sort()
+        .forEach(function (name) {
+          var d = stateLungScores[name]
+          var li = document.createElement('li')
+          li.textContent =
+            name + ': GO2 score ' + d.score + '%, ' + d.metCriteria + ' of ' + d.totalCriteria + ' criteria met'
+          list.appendChild(li)
+        })
+      box.appendChild(list)
+
+      wrapper.setAttribute('aria-hidden', 'true')
+      wrapper.insertAdjacentElement('afterend', box)
+    }
+
     // Run
     applyStateColors()
+    addTextAlternative()
     setupHoverClassHandlers()
     setupTooltipEnhancement()
     setupConfettiEffect()

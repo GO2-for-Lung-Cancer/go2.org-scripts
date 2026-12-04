@@ -55,16 +55,6 @@ export default function (component) {
   const wrappedGlobal = new Set()
   const wrappedList = []
 
-  // ATTRIBUTE ESCAPER
-  function escapeAttr(str = '') {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-  }
-
   // COLLECT ONLY TEXT NODES WITHIN .main-wrapper p
   const containerSelector = '.main-wrapper p'
   const containers = mainRoot.querySelectorAll(containerSelector)
@@ -88,37 +78,41 @@ export default function (component) {
   })
 
   // PROCESS TEXT NODES IN ORDER
+  // Build the wrapped terms as DOM nodes. The page text is never parsed as
+  // HTML, so text such as "a < b" or a CMS value containing markup stays text.
   textNodes.forEach((node) => {
     const original = node.nodeValue
 
     if (!testRegex.test(original)) return
 
-    const replacer = (match) => {
-      const key = match.toLowerCase()
+    const frag = document.createDocumentFragment()
+    let last = 0
+    let changed = false
+    let match
 
-      if (wrappedGlobal.has(key)) {
-        return match // do NOT wrap again
-      }
-
-      if (!glossaryMap[key]) return match // safety
+    masterRegex.lastIndex = 0
+    while ((match = masterRegex.exec(original))) {
+      const key = match[0].toLowerCase()
+      if (wrappedGlobal.has(key) || !glossaryMap[key]) continue
 
       wrappedGlobal.add(key)
       wrappedList.push(key)
 
-      const definition = escapeAttr(glossaryMap[key].definition)
-      const url = escapeAttr(glossaryMap[key].url)
+      if (match.index > last) frag.appendChild(document.createTextNode(original.slice(last, match.index)))
 
-      return `<span data-tooltip="" data-definition="${definition}" data-url="${url}">${match}</span>`
+      const span = document.createElement('span')
+      span.setAttribute('data-tooltip', '')
+      span.dataset.definition = glossaryMap[key].definition
+      span.dataset.url = glossaryMap[key].url
+      span.textContent = match[0]
+      frag.appendChild(span)
+
+      last = match.index + match[0].length
+      changed = true
     }
 
-    // perform replacement
-    masterRegex.lastIndex = 0
-    const updated = original.replace(masterRegex, replacer)
-
-    if (updated !== original) {
-      const range = document.createRange()
-      range.selectNodeContents(node)
-      const frag = range.createContextualFragment(updated)
+    if (changed) {
+      if (last < original.length) frag.appendChild(document.createTextNode(original.slice(last)))
       node.parentNode.replaceChild(frag, node)
     }
   })
@@ -131,21 +125,62 @@ export default function (component) {
 
   // INIT TIPPY FOR ALL TOOLTIP NODES
   const tooltipNodes = mainRoot.querySelectorAll('[data-tooltip]')
-  const glossaryLink = `<a class="tooltip_link" href="/glossary">View full glossary <svg width=" 100%" height=" 100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" fill="currentColor"/>
-</svg></a>`
+
+  // Tooltip content is built as DOM nodes so the definition is shown as text.
+  function buildContent(definition) {
+    const box = document.createElement('div')
+
+    const def = document.createElement('span')
+    def.style.fontWeight = '400'
+    def.textContent = definition || ''
+    box.appendChild(def)
+
+    const link = document.createElement('a')
+    link.className = 'tooltip_link'
+    link.href = '/glossary'
+    link.textContent = 'View full glossary '
+    const svgNS = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(svgNS, 'svg')
+    svg.setAttribute('width', '100%')
+    svg.setAttribute('height', '100%')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('fill', 'none')
+    svg.setAttribute('aria-hidden', 'true')
+    svg.setAttribute('focusable', 'false')
+    const path = document.createElementNS(svgNS, 'path')
+    path.setAttribute(
+      'd',
+      'M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z'
+    )
+    path.setAttribute('fill', 'currentColor')
+    svg.appendChild(path)
+    link.appendChild(svg)
+    // Kept inside the definition span so it keeps the same 400 weight as before
+    def.appendChild(link)
+
+    return box
+  }
 
   tooltipNodes.forEach((el) => {
     if (el._tippy) return // prevent duplicate init
 
+    // Keyboard users can reach the term with Tab; the definition is read out
+    // as its description.
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0')
+
     tippy(el, {
-      content: `<span style="font-weight:400">${el.dataset.definition}<span/>${glossaryLink}`,
-      allowHTML: true,
+      content: buildContent(el.dataset.definition),
       interactive: true,
       placement: 'auto',
       theme: 'glossary',
       delay: [0, 0],
-      // trigger:"click"
+      trigger: 'mouseenter focus',
+      aria: { content: 'describedby', expanded: false },
+    })
+
+    // Escape closes the tooltip (WCAG 1.4.13)
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el._tippy) el._tippy.hide()
     })
   })
 }
