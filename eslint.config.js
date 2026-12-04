@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'worker/node_modules/**', 'worker/.wrangler/**'] },
+  { ignores: ['dist/**', 'node_modules/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
@@ -19,15 +19,6 @@ export default [
       'no-prototype-builtins': 'warn',
       'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
       'no-empty': ['warn', { allowEmptyCatch: true }],
-    },
-  },
-  {
-    // Cloudflare Worker (runs on Workers, scripts and tests run in Node)
-    files: ['worker/**/*.js', 'worker/**/*.mjs'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: { ...globals.serviceworker, ...globals.node },
     },
   },
   {

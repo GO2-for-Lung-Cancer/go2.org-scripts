@@ -39,9 +39,6 @@ jobs:
             exit 1
           fi
 
-      - name: Worker unit tests
-        run: node --test worker/test/*.test.mjs
-
       - name: Install Chromium for the smoke tests
         run: npx playwright install --with-deps chromium
 
