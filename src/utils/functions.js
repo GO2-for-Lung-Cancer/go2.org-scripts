@@ -340,7 +340,45 @@ export function dependentFieldsForSelect({ context, selectId, dependentValue }) 
  */
 export function clearStepsErrors(currentStepEl) {
   const root = currentStepEl instanceof Element ? currentStepEl : document
-  root.querySelectorAll('.validation-error').forEach((el) => el.remove())
+  root.querySelectorAll('.validation-error').forEach((el) => {
+    unlinkError(root, el.id)
+    el.remove()
+  })
+}
+
+let errorIdCounter = 0
+
+/**
+ * Mark a field invalid and point it at its error message, so screen readers read the message
+ * with the field.
+ *
+ * @param {HTMLElement} input
+ * @param {HTMLElement} errorEl
+ */
+export function linkError(input, errorEl) {
+  if (!errorEl.id) errorEl.id = `validation-error-${++errorIdCounter}`
+  input.setAttribute('aria-invalid', 'true')
+  const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+  if (!ids.includes(errorEl.id)) ids.push(errorEl.id)
+  input.setAttribute('aria-describedby', ids.join(' '))
+}
+
+/**
+ * Undo linkError for every field in root that points at the given error id.
+ *
+ * @param {ParentNode} root
+ * @param {string} errorId
+ */
+export function unlinkError(root, errorId) {
+  if (!errorId) return
+  root.querySelectorAll('[aria-describedby]').forEach((input) => {
+    const ids = input.getAttribute('aria-describedby').split(/\s+/).filter(Boolean)
+    if (!ids.includes(errorId)) return
+    const rest = ids.filter((id) => id !== errorId)
+    if (rest.length) input.setAttribute('aria-describedby', rest.join(' '))
+    else input.removeAttribute('aria-describedby')
+    input.removeAttribute('aria-invalid')
+  })
 }
 
 /**
@@ -360,7 +398,9 @@ export function appendStepsErrors(errors, scope) {
   }
 
   // Remove all existing error messages first (scoped)
-  root.querySelectorAll('.validation-error').forEach((el) => el.remove())
+  clearStepsErrors(root)
+
+  let firstInvalid = null
 
   // helper to safely build [name="..."] selector
   const escapeName = (name) =>
@@ -386,6 +426,8 @@ export function appendStepsErrors(errors, scope) {
     errorDiv.className = 'validation-error'
     errorDiv.style.color = 'red'
     errorDiv.textContent = error
+    linkError(inputElement, errorDiv)
+    if (!firstInvalid) firstInvalid = inputElement
 
     // Determine where to append the error
     if (appendAt) {
@@ -405,6 +447,9 @@ export function appendStepsErrors(errors, scope) {
       targetElement.insertAdjacentElement('afterend', errorDiv)
     }
   })
+
+  // Move keyboard and screen reader focus to the first field that needs fixing.
+  if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus()
 }
 
 /**
@@ -418,6 +463,7 @@ export function appendStepsErrors(errors, scope) {
 export function setButtonLoading(btn, loadingText = 'Please wait...') {
   if (!btn) return
   btn.disabled = true
+  btn.setAttribute('aria-disabled', 'true')
   btn.classList.add('disabled')
   const textEl = btn.querySelector('.button_text') || btn.firstChild
   if (textEl && textEl.textContent) {
@@ -436,6 +482,7 @@ export function setButtonLoading(btn, loadingText = 'Please wait...') {
 export function resetButton(btn, originalText) {
   if (!btn) return
   btn.disabled = false
+  btn.removeAttribute('aria-disabled')
   btn.classList.remove('disabled')
   const textEl = btn.querySelector('.button_text') || btn.firstChild
   if (textEl && textEl.textContent) {

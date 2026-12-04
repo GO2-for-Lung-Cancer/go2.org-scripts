@@ -8,6 +8,8 @@ import {
   postToWebhook,
   acquireBusy,
   bindSubmit,
+  clearStepsErrors,
+  linkError,
 } from '../../utils/functions'
 
 import validator from 'validator'
@@ -40,7 +42,7 @@ export default function (component) {
         const emailInput = formEl.querySelector('input[name="email"]')
         const email = emailInput ? emailInput.value.trim() : ''
 
-        formInstance.querySelectorAll('.validation-error').forEach((el) => el.remove())
+        clearStepsErrors(formInstance)
 
         if (!validator.isEmail(email)) {
           const errorDiv = document.createElement('div')
@@ -55,6 +57,10 @@ export default function (component) {
           })
           formInstance.style.position = 'relative'
           formInstance.appendChild(errorDiv)
+          if (emailInput) {
+            linkError(emailInput, errorDiv)
+            emailInput.focus()
+          }
           return
         }
 

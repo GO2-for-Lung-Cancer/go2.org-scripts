@@ -372,6 +372,7 @@ export default async function (component) {
   var debounceTimer = null
   var postalCodeLayer = null
   var searchMessage = component.querySelector('[data-centers="search-message"]')
+  if (searchMessage) announceChanges(component, searchMessage)
   console.log('[ALL] searchMessage element found:', !!searchMessage, searchMessage)
   if (searchMessage) searchMessage.style.display = 'none'
 
@@ -1023,4 +1024,33 @@ export default async function (component) {
   }
 
   console.log('[ALL] Component ready!')
+}
+
+/**
+ * Read the search message ("3 centers near ...") to screen readers whenever it changes.
+ * The message itself starts hidden with display:none, which live regions ignore, so its text is
+ * mirrored into an always-present, visually hidden status element.
+ */
+function announceChanges(component, messageEl) {
+  var status = document.createElement('div')
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  status.style.cssText =
+    'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0'
+  component.appendChild(status)
+
+  var last = ''
+  function sync() {
+    var text = messageEl.style.display === 'none' ? '' : messageEl.textContent.trim()
+    if (text === last) return
+    last = text
+    status.textContent = text
+  }
+  new MutationObserver(sync).observe(messageEl, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style'],
+  })
 }
