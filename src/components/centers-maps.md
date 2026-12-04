@@ -49,7 +49,7 @@ Both components follow the same lifecycle:
 
 ## API Endpoints
 
-Base URL: `https://go2-worker.nahuel-eba.workers.dev`
+Base URL: `https://go2-api.go2lc.workers.dev`
 
 ### `GET /centers/pins` (used by `centers-all.js`)
 

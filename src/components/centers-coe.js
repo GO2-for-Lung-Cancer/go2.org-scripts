@@ -14,10 +14,10 @@ import { createPinElement, getPinImageUrl } from '../utils/map-pins.js'
 // =============================================================================
 
 // Where to fetch the list of facilities from
-var API_URL = 'https://go2-worker.nahuel-eba.workers.dev/centers?category=COE'
+var API_URL = 'https://go2-api.go2lc.workers.dev/centers?category=COE'
 
 // Where to fetch the list of available designation types from
-var DESIGNATIONS_URL = 'https://go2-worker.nahuel-eba.workers.dev/centers/designations'
+var DESIGNATIONS_URL = 'https://go2-api.go2lc.workers.dev/centers/designations'
 
 // Google Maps API key
 var GOOGLE_MAPS_API_KEY = 'AIzaSyDzjnzJImLe2q2uc8ziZYmQVPrI9TDukww'

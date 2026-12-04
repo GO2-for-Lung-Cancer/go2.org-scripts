@@ -43,7 +43,7 @@ The HelpLine, Phone Buddy, Volunteer Phone Buddy, Share Your Story and Support G
 ## Outside services
 
 - **Make webhooks** (`hook.us2.make.com`) receive form submissions. By default Make replies with plain text `Accepted`, so code must accept a text reply and never call `response.json()` blindly. Use `readWebhookResponse` in `src/utils/functions.js`.
-- **Cloudflare Worker** `go2-worker.nahuel-eba.workers.dev` feeds the centers maps and the YouTube feed. It runs on a Wonderup developer's personal Cloudflare account.
+- **Cloudflare Worker** `go2-api.go2lc.workers.dev` (GO2's own Cloudflare account, repository `GO2-for-Lung-Cancer/api.go2.org`) feeds the centers maps and the YouTube feed. It replaced `go2-worker.nahuel-eba.workers.dev`, which ran on a Wonderup developer's personal account and is left running for now so this change can be rolled back by moving the footer pin.
 - **Google Maps JavaScript API** for the centers maps and geocoding.
 - **amCharts 5** (licensed) for the charts.
 
