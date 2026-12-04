@@ -32,7 +32,9 @@ export function describeChart(el, title, rows, unit = '%') {
   const list = document.createElement('ul')
   rows.forEach((row) => {
     const li = document.createElement('li')
-    const text = row.label + ': ' + row.value + unit
+    // Some labels already include the number (e.g. "47% include ...")
+    const label = String(row.label)
+    const text = label.includes(String(row.value)) ? label : label + ': ' + row.value + unit
     if (row.url) {
       const a = document.createElement('a')
       a.href = row.url
