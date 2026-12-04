@@ -20,6 +20,15 @@ const SHARE_CONFIG = {
   },
 }
 
+const NETWORK_LABELS = {
+  facebook: 'Share on Facebook',
+  linkedin: 'Share on LinkedIn',
+  x: 'Share on X',
+  blue: 'Share on Bluesky',
+  instagram: 'GO2 for Lung Cancer on Instagram',
+  youtube: 'GO2 for Lung Cancer on YouTube',
+}
+
 const SHARE_TEXT = 'Check out this article from GO2 for Lung Cancer'
 
 export default function socialShare(component) {
@@ -30,6 +39,11 @@ export default function socialShare(component) {
     const network = link.getAttribute('social-share')
     const config = SHARE_CONFIG[network]
     if (!config) return
+
+    // The links are icon-only, so give each one a name screen readers can read.
+    if (!(link.getAttribute('aria-label') || '').trim() && !link.textContent.trim()) {
+      link.setAttribute('aria-label', NETWORK_LABELS[network])
+    }
 
     // Profile-only networks (Instagram, YouTube)
     if (config.profileUrl) {
