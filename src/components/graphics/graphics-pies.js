@@ -37,13 +37,12 @@ export default async function (component) {
 
     const enableLinks = el.getAttribute('data-graphic-links') !== 'false'
 
-    describeChart(
-      el,
-      el.getAttribute('aria-label') || 'Pie chart',
-      data.map((d) => ({ label: d.type, value: d.value, url: enableLinks ? d.url : '' }))
-    )
-
     if (chartType === 'pie') {
+      describeChart(
+        el,
+        el.getAttribute('aria-label') || 'Pie chart',
+        data.map((d) => ({ label: d.type, value: d.value, url: enableLinks ? d.url : '' }))
+      )
       createDynamicPieChart({
         element: el,
         labelColor,
