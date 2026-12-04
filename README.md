@@ -111,5 +111,12 @@ Pick whichever is faster:
 | `062a0b0` | Smaller bundle, dead code removed                                     | #5  |
 | `de2d963` | Centers maps: breakpoint handling, safe links, no stale results       | #6  |
 | `e16bd1e` | Accessible tooltips, charts, state map, tabs, table of contents, slider | #7 |
+| `9ba9653` | Centers maps search ZIP codes in the US only                          | #9  |
+| `8fd0cc8` | Empty link removed from form and Donate buttons; Join Us link named   | #10, #11 |
+| `5738146` | Every overlay link and share icon has a name screen readers can read  | #12 |
 
 Add a row each time the pin moves.
+
+## Accessibility notes
+
+`fixUnnamedLinks()` in `src/utils/a11y.js` names the empty `a.item-link` overlays that Webflow buttons and cards use, after the button text or the card's visible heading. Many buttons say only "Learn more", which is what a screen reader then reads; more specific button text has to be set in Webflow.
