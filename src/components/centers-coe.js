@@ -300,16 +300,39 @@ function reorderMobileLayout(component) {
 
   var mapRight = component.querySelector('.map_right')
 
+  // Only move the filters when the breakpoint is crossed, not on every resize
+  // event (moving them on resize resets focus and scroll on mobile keyboards).
+  var mobileQuery = window.matchMedia('(max-width: 991px)')
+
   function reorder() {
-    if (window.innerWidth <= 991) {
-      component.insertBefore(filters, component.firstChild)
-    } else if (mapRight) {
+    if (mobileQuery.matches) {
+      if (component.firstChild !== filters) component.insertBefore(filters, component.firstChild)
+    } else if (mapRight && mapRight.firstChild !== filters) {
       mapRight.insertBefore(filters, mapRight.firstChild)
     }
   }
 
   reorder()
-  window.addEventListener('resize', reorder)
+  if (mobileQuery.addEventListener) {
+    mobileQuery.addEventListener('change', reorder)
+  } else if (mobileQuery.addListener) {
+    mobileQuery.addListener(reorder)
+  }
+}
+
+// Only allow http(s) links and images from the API, so a bad record can't
+// inject a javascript: URL. Returns '' when the value isn't safe.
+function safeUrl(value) {
+  if (!value) return ''
+  try {
+    var raw = String(value).trim()
+    // Bare domains like "www.example.org" would otherwise resolve as a path on go2.org
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(raw)) raw = 'https://' + raw
+    var url = new URL(raw, window.location.href)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : ''
+  } catch (e) {
+    return ''
+  }
 }
 
 export default async function (component) {
@@ -787,8 +810,8 @@ export default async function (component) {
 
       var imageElement = listItem.querySelector('[data-center="image"]')
       if (imageElement) {
-        if (pin.imageUrl) {
-          imageElement.src = pin.imageUrl
+        if (safeUrl(pin.imageUrl)) {
+          imageElement.src = safeUrl(pin.imageUrl)
           imageElement.alt = pin.name
         } else {
           imageElement.remove()
@@ -829,8 +852,8 @@ export default async function (component) {
 
       var websiteLink = listItem.querySelector('[data-center="website"]')
       if (websiteLink) {
-        if (pin.website) {
-          websiteLink.href = pin.website
+        if (safeUrl(pin.website)) {
+          websiteLink.href = safeUrl(pin.website)
         } else {
           websiteLink.remove()
         }
@@ -977,8 +1000,8 @@ export default async function (component) {
 
     var imageElement = item.querySelector('[data-center="image"]')
     if (imageElement) {
-      if (pin.imageUrl) {
-        imageElement.src = pin.imageUrl
+      if (safeUrl(pin.imageUrl)) {
+        imageElement.src = safeUrl(pin.imageUrl)
         imageElement.alt = pin.name
         imageElement.style.maxHeight = '8rem'
         imageElement.style.objectFit = 'cover'
@@ -1021,8 +1044,8 @@ export default async function (component) {
 
     var websiteLink = item.querySelector('[data-center="website"]')
     if (websiteLink) {
-      if (pin.website) {
-        websiteLink.href = pin.website
+      if (safeUrl(pin.website)) {
+        websiteLink.href = safeUrl(pin.website)
       } else {
         websiteLink.remove()
       }
@@ -1120,7 +1143,12 @@ export default async function (component) {
   //     When no checkboxes are checked, all designation types are shown.
   // --------------------------------------------------------------------------
 
+  // Each filter run gets a number; a slow geocode reply from an older run is
+  // dropped so it can't overwrite the results of a newer search.
+  var filterRequestId = 0
+
   async function applyAllFilters() {
+    var requestId = ++filterRequestId
     currentPage = 1
     var filteredPins = allPins
     console.log('[COE] Applying filters... (starting with', allPins.length, 'total pins)')
@@ -1177,6 +1205,7 @@ export default async function (component) {
       // ── 3+ chars: geocode and distance-based search ──
       console.log('[COE] Calling geocodeInput for:', typedInput)
       var geo = await geocodeInput(typedInput)
+      if (requestId !== filterRequestId) return
       console.log('[COE] Geocode response:', geo)
       if (geo) {
         searchLocation = { lat: geo.lat, lng: geo.lng, city: geo.city, state: geo.state }
