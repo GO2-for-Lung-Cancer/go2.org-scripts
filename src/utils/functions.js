@@ -339,7 +339,8 @@ export function dependentFieldsForSelect({ context, selectId, dependentValue }) 
  * @returns {void}
  */
 export function clearStepsErrors(currentStepEl) {
-  document.querySelectorAll('.validation-error').forEach((el) => el.remove())
+  const root = currentStepEl instanceof Element ? currentStepEl : document
+  root.querySelectorAll('.validation-error').forEach((el) => el.remove())
 }
 
 /**
@@ -496,4 +497,81 @@ export function hideForm(formEl) {
     formEl.classList.add('hide')
     formEl.setAttribute('aria-hidden', 'true')
   }
+}
+
+/**
+ * Read a webhook response without assuming JSON.
+ * Make returns the plain text "Accepted" unless the scenario ends with a JSON Webhook Response,
+ * so a successful request must never be treated as a failure just because the body is not JSON.
+ *
+ * @param {Response} response
+ * @returns {Promise<any>} parsed JSON, or the trimmed text body when it is not JSON
+ */
+export async function readWebhookResponse(response) {
+  if (!response.ok) throw new Error(`Submission failed with HTTP ${response.status}`)
+  const text = (await response.text()).trim()
+  if (!text) return ''
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
+/**
+ * POST a JSON payload to a webhook and return the parsed reply.
+ *
+ * @param {string} url
+ * @param {Object} payload
+ * @returns {Promise<any>}
+ */
+export async function postToWebhook(url, payload) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  return readWebhookResponse(response)
+}
+
+/**
+ * Prevent double submissions: returns false when the element is already busy, otherwise marks it busy
+ * and returns a function that clears the flag.
+ *
+ * @param {HTMLElement} el
+ * @returns {false | (() => void)}
+ */
+export function acquireBusy(el) {
+  if (!el || el.dataset.busy === 'true') return false
+  el.dataset.busy = 'true'
+  el.setAttribute('aria-busy', 'true')
+  return () => {
+    delete el.dataset.busy
+    el.removeAttribute('aria-busy')
+  }
+}
+
+/**
+ * Run one submit handler for both a click on the [data-form="submit-btn"] element and a native
+ * form submit (pressing Enter in a field). Stops Webflow's own form handler so the data only goes
+ * to our webhook, not to the form's action URL or Webflow form storage.
+ *
+ * @param {HTMLElement} formInstance - component wrapper that holds the form and the submit button
+ * @param {HTMLFormElement} formEl
+ * @param {(submitBtn: HTMLElement | null) => Promise<void>} handler
+ */
+export function bindSubmit(formInstance, formEl, handler) {
+  formInstance.addEventListener('click', (e) => {
+    const submitBtn = e.target.closest('[data-form="submit-btn"]')
+    if (!submitBtn || !formInstance.contains(submitBtn)) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    handler(submitBtn)
+  })
+
+  formEl.addEventListener('submit', (e) => {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    handler(formInstance.querySelector('[data-form="submit-btn"]'))
+  })
 }
