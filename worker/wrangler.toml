@@ -1,0 +1,28 @@
+# GO2-owned replacement for go2-worker.nahuel-eba.workers.dev.
+# Serves the centers maps (COE, NCI, CoC) and the YouTube feed on go2.org.
+name = "go2-worker"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Refresh the cached centers and videos every hour.
+[triggers]
+crons = ["17 * * * *"]
+
+# Cached data lives in KV so requests never wait on YouTube or the HCP portal.
+# Create it once with `npx wrangler kv namespace create CACHE` and paste the id here.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+HCP_FACILITIES_URL = "https://hcp.go2.org/wp-json/go2/v1/facilities"
+YOUTUBE_CHANNEL_ID = "UCHJSlCXD7ahiXqeutuY5Tag"
+YOUTUBE_CHANNEL_HANDLE = "@GO2forLungCancer"
+YOUTUBE_CHANNEL_URL = "https://www.youtube.com/GO2forLungCancer"
+# The playlists shown as sections of the feed, matching the old Worker.
+YOUTUBE_FEATURED_PLAYLISTS = "PL8_KOm1YR5MoI0c9Zr7rlxCYGW06OzVNY,PL8_KOm1YR5MoO44I3RPgPf4DAv4vsoqzh,PL8_KOm1YR5Mr8xQlPulYmAxp2c2Tbiwhf,PL8_KOm1YR5MqU7KhgVCILWCscKrrBkU0x,PL8_KOm1YR5MrKU-BZM42FDp5ImjQQ2S0W,PL8_KOm1YR5MqOao6SaEaHgpa_z9ZKGWFm"
+
+# Secrets, set with `npx wrangler secret put <NAME>` (never committed):
+#   YOUTUBE_API_KEY  YouTube Data API v3 key
+#   REFRESH_TOKEN    any long random string; required to call /refresh

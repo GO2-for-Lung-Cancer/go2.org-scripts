@@ -2,3 +2,7 @@
 src/json/locations-src.json
 dist/
 package-lock.json
+worker/node_modules/
+worker/.wrangler/
+worker/snapshots/
+worker/package-lock.json

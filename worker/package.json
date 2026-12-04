@@ -1,0 +1,16 @@
+{
+  "name": "go2-worker",
+  "private": true,
+  "type": "module",
+  "description": "GO2-owned Cloudflare Worker behind the centers maps and YouTube feed on go2.org",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "snapshot-old": "node scripts/snapshot-old.mjs",
+    "compare": "node scripts/compare.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.164.0"
+  }
+}
