@@ -167,7 +167,24 @@ export default async function (component) {
 
   let currentPage = 1
 
-  function updateDisplay() {
+  // Screen reader announcement of how many events match after a filter or search change.
+  const status = document.createElement('div')
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  status.style.cssText =
+    'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0'
+  component.appendChild(status)
+  let announceTimer
+
+  function announce(total) {
+    clearTimeout(announceTimer)
+    // Wait for typing to pause so each keystroke is not read out.
+    announceTimer = setTimeout(() => {
+      status.textContent = total === 0 ? 'No events match.' : `${total} event${total === 1 ? '' : 's'} found.`
+    }, 600)
+  }
+
+  function updateDisplay(fromFilter = false) {
     // Read current filter values
     const selectedCity = (select && select.value ? select.value : '').trim()
     const selectedType = (selectType && selectType.value ? selectType.value : '').trim()
@@ -209,6 +226,7 @@ export default async function (component) {
     // Pagination logic
     const totalVisible = visibleEvents.length
     const totalPages = Math.ceil(totalVisible / itemsPerPage)
+    if (fromFilter) announce(totalVisible)
 
     if (totalVisible === 0) {
       if (nextBtn) nextBtn.style.display = 'none'
@@ -238,19 +256,19 @@ export default async function (component) {
   if (select)
     select.addEventListener('change', () => {
       currentPage = 1
-      updateDisplay()
+      updateDisplay(true)
     })
 
   if (selectType)
     selectType.addEventListener('change', () => {
       currentPage = 1
-      updateDisplay()
+      updateDisplay(true)
     })
 
   if (search)
     search.addEventListener('input', () => {
       currentPage = 1
-      updateDisplay()
+      updateDisplay(true)
     })
   if (nextBtn)
     nextBtn.addEventListener('click', () => {
