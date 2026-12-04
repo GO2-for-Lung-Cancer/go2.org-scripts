@@ -52,16 +52,28 @@ export function describeChart(el, title, rows, unit = '%') {
 }
 
 /**
- * Webflow's Button component always renders an `a.item-link` inside the button.
- * When the button is a real <button> (form submits, donate) that link is empty:
- * no text, an empty label and href="#". Screen readers announce it as an unnamed
- * link, keyboard users tab to it, and a link inside a button is invalid HTML.
- * The <button> already does the job, so the placeholder link is removed.
+ * Webflow's Button component always renders an `a.item-link` inside the button,
+ * and when no link is set it is empty: no text, an empty label and href="#".
+ * Screen readers announce it as an unnamed link.
+ * - Inside a real <button> (footer signup, Donate) the link is also invalid HTML
+ *   and an extra tab stop, and the <button> already does the job, so it is removed.
+ * - Inside a div-based button (the Join Us submit) the link is the only thing a
+ *   keyboard can reach, so it is kept and named after the button's text. On a form
+ *   submit button it is also given role="button".
  */
-export function removeEmptyButtonLinks(root = document) {
-  root.querySelectorAll('button a.item-link').forEach((link) => {
+export function fixEmptyButtonLinks(root = document) {
+  root.querySelectorAll('a.item-link').forEach((link) => {
     const href = link.getAttribute('href')
-    const label = (link.getAttribute('aria-label') || '').trim()
-    if ((href === '#' || href === null || href === '') && !label && !link.textContent.trim()) link.remove()
+    if (!(href === '#' || href === null || href === '')) return
+    if ((link.getAttribute('aria-label') || '').trim() || link.textContent.trim()) return
+    if (link.closest('button')) {
+      link.remove()
+      return
+    }
+    const button = link.closest('.button')
+    const text = button?.querySelector('.button_text')?.textContent.trim()
+    if (!text) return
+    link.setAttribute('aria-label', text)
+    if (button.matches('[data-form="submit-btn"]')) link.setAttribute('role', 'button')
   })
 }
