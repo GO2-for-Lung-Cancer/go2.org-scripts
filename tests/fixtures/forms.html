@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <div
+      data-component="join-us-form"
+      data-webhook="https://hook.us2.make.com/JOINUS"
+      class="multi-form14_block w-form"
+    >
+      <form
+        method="post"
+        data-form="multistep"
+        name="wf-form-Join-Us"
+        action="https://hook.us2.make.com/WRONGACTION"
+        id="wf-form-Join-Us"
+      >
+        <div class="multi-form14_field-wrapper">
+          <label>First name*</label><input name="first-name" type="text" required />
+        </div>
+        <div class="multi-form14_field-wrapper">
+          <label>Last name*</label><input name="last-name" type="text" required />
+        </div>
+        <div class="multi-form14_field-wrapper"><label>Email*</label><input name="email" type="email" required /></div>
+        <div class="multi-form14_field-wrapper"><label>Phone*</label><input name="phone" type="tel" /></div>
+        <div class="multi-form14_field-wrapper">
+          <select name="connection-to-lung-cancer">
+            <option value="">Choose</option>
+            <option value="helper">I just want to help</option>
+          </select>
+        </div>
+        <div data-form="submit-btn" class="button">
+          <div class="button_text">Subscribe</div>
+          <a aria-label="" href="#" class="item-link w-inline-block"></a>
+        </div>
+      </form>
+      <div class="w-form-done" style="display: none">Thanks</div>
+      <div class="w-form-fail" style="display: none">Oops</div>
+    </div>
+    <div data-tag="footer" data-component="email-subscribe" data-webhook="https://hook.us2.make.com/FOOTER">
+      <form id="footer" name="wf-form-Footer-Form" method="get">
+        <input name="email" type="email" id="footer-email" />
+        <button type="submit" data-form="submit-btn"><span class="button_text">Sign up</span></button>
+      </form>
+      <div class="w-form-done" style="display: none">Thanks</div>
+      <div class="w-form-fail" style="display: none">Oops</div>
+    </div>
+    <script type="module" src="/dist/main.js"></script>
+  </body>
+</html>

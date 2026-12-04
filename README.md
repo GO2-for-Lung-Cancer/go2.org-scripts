@@ -1,114 +1,115 @@
-# Webflow JavaScript Starter Template
+# go2.org scripts
 
-This repository serves as a starter template for Webflow projects at Wonderup Agency. It provides a streamlined setup for writing, bundling, and deploying custom JavaScript and CSS code, with support for local development and production deployment via jsDelivr.
+Custom JavaScript for [go2.org](https://go2.org), the GO2 for Lung Cancer website built in Webflow. It runs the footer email signup and Join Us form, the cancer centers maps, the events list, charts, the state map, glossary tooltips, tabs and a few smaller pieces.
 
-## Features
-- **Rollup**: Bundles JavaScript with tree-shaking and module support.
-- **PostCSS**: Processes CSS with modern features and optimizations.
-- **Dynamic Component Loading**: Modular JavaScript components loaded based on data attributes.
-- **Local Development Server**: Uses `http-server` for testing assets locally.
-- **Production Builds**: Minified and optimized output.
-- **CDN Integration**: Seamless deployment to jsDelivr for production use in Webflow.
+The original code came from the Wonderup agency's Webflow starter. Since December 2026 it lives in this repository and is pinned by commit on the live site.
 
-## Prerequisites
-- [Node.js](https://nodejs.org/)
-- [npm](https://www.npmjs.com/)
-- A Webflow project
-- A GitHub repository for your project
-- 🧉😎👍
+## How the live site loads it
 
-## Getting Started
+The site-wide **footer custom code** in Webflow (Site settings → Custom code → Footer) loads:
 
-1. **Create or Update Repository**
-   - If starting fresh, use this template to create a new repository for your project on GitHub, and change the owner from your account to "wonderup-agency" to proceed with the next steps.
-   - If working on an existing repository, ensure you have the latest changes by running:
-     ```bash
-     git pull origin main
-     ```
-     This fetches and merges the latest updates from the `main` branch to avoid conflicts before making changes.
-   - Update the `"name"`, `"author"`, `"description"`, and `"repository"` fields in `package.json` to reflect your project's name and GitHub repository URL.
+```html
+<script
+  src="https://cdn.jsdelivr.net/gh/GO2-for-Lung-Cancer/go2.org-scripts@<COMMIT>/dist/main.js"
+  defer
+  type="module"
+  onerror="... the same URL again as a retry ..."
+></script>
+```
 
-2. **Install Dependencies**
-   - Clone the repository to your local machine (if not already done).
-   - Run the following command to install all required dependencies:
-     ```bash
-     npm install
-     ```
+- `<COMMIT>` is a full 40-character commit id, and it appears **twice**: in `src` and in the `onerror` retry. The two must always match.
+- Pinning to a commit means the site changes only when someone moves the pin and publishes. Nothing on `main` goes live by itself.
+- `dist/` is committed. jsDelivr serves the files straight from the repository at that commit, so the build has to be in the commit.
 
-3. **Local Development**
-   - Start the development server and watch for changes:
-     ```bash
-     npm run dev
-     ```
-   - In a separate terminal, run the local HTTP server to serve your assets:
-     ```bash
-     npm run server
-     ```
-   - Copy the code from `webflow-snippet.html` and paste it into your Webflow project’s **Project Settings → Custom Code → Head**. Follow the instructions in the file to set up local asset URLs.
+`src/main.js` looks for elements with a `data-component` attribute and loads the matching module from `src/components/`. Each component is wrapped so one failing component can't stop the others.
 
-4. **Write Your Code**
-   - Add your JavaScript components in the `src/components/` folder. Update `src/main.js` to include new components in the `components` array.
-   - Add your CSS (if any) in the `src/styles/` folder (processed by PostCSS).
-   - Test your changes locally using the development server.
+| `data-component`                          | Module                                          | Example page                                              |
+| ----------------------------------------- | ----------------------------------------------- | --------------------------------------------------------- |
+| `email-subscribe`                         | `forms/email-subscribe.js`                      | Footer, every page                                        |
+| `join-us-form`                            | `forms/join-us.js`                              | /lung-cancer-support/help-line                            |
+| `centers-all`                             | `centers-all.js`                                | /lung-cancer-treatment/centers                            |
+| `centers-coe`                             | `centers-coe.js`                                | /lung-cancer/screening                                    |
+| `events`                                  | `events.js`                                     | Events listing                                            |
+| `graphics-bars`, `graphics-pies`          | `graphics/*.js`                                 | /lung-cancer/types-of-lung-cancer                         |
+| `state-graphics`, `state-map`             | `graphics/state-graphics.js`, `state-map/*`     | /get-involved/lung-cancer-advocacy/state-cancer-plans     |
+| `global-glossary`                         | `tooltip.js`                                    | Any page with `data-toggle="true"` on the glossary list   |
+| `tabs`                                    | `tabs.js`                                       | /lung-cancer/stigma                                       |
+| `toc`                                     | `table-of-contents.js`                          | /lung-cancer-treatment/side-effects/constipation          |
+| `button-fixed`                            | `button-fixed.js`                               | Support bubble, every page                                |
+| `breadcrumbs`, `social-share`, `youtube-feed`, `smoking-calculator`, `testimonial-slider`, `donation-form` | matching files | Various |
 
-5. **Build for Production**
-   - When your code is ready, run the build script to format, minify, and optimize your code:
-     ```bash
-     npm run build
-     ```
-   - This will:
-     - Format code with Prettier.
-     - Bundle and minify JavaScript with Rollup and Terser.
-     - Process and minify CSS with PostCSS.
-     - Remove comments and console.logs from the output.
+The HelpLine, Phone Buddy, Volunteer Phone Buddy, Share Your Story and Support Group forms on the live site are **not** sent by this repository. They use inline Webflow embeds (`window.FormHelpers`). The repository's `helpline`, `phone-buddy`, `volunteer-phone-buddy`, `including`, `mind-over-matter` and `share-your-story` modules match no live element today.
 
-6. **Deploy Changes**
-   - Commit your changes to the repository:
-     ```bash
-     git add .
-     git commit -m "Your commit message"
-     ```
-   - Push the changes to GitHub:
-     ```bash
-     git push origin main
-     ```
+## Outside services
 
-7. **Update Webflow**
-   - In your Webflow project’s **Project Settings → Custom Code → Head**, update the `<script>` tag in the snippet to use the production CDN URL from jsDelivr, targeting the `main` branch. Replace `your-repo` with your repository name.
-   - Example:
-     ```html
-     <script
-      src="https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main.js"
-      defer
-      type="module"
-      onerror="console.warn('Local JS main failed, loading fallback...'); 
-              var s = document.createElement('script'); 
-              s.src = 'https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main.js'; 
-              s.type = 'module'; 
-              s.defer = true; 
-              document.head.appendChild(s);"
-     ></script>
-     ```
+- **Make webhooks** (`hook.us2.make.com`) receive form submissions. By default Make replies with plain text `Accepted`, so code must accept a text reply and never call `response.json()` blindly. Use `readWebhookResponse` in `src/utils/functions.js`.
+- **Cloudflare Worker** `go2-worker.nahuel-eba.workers.dev` feeds the centers maps and the YouTube feed. It runs on a Wonderup developer's personal Cloudflare account.
+- **Google Maps JavaScript API** for the centers maps and geocoding.
+- **amCharts 5** (licensed) for the charts.
 
-## Project Structure
-- `src/main.js`: Entry point for JavaScript, handling dynamic component loading.
-- `src/components/`: Directory for modular JavaScript components.
-- `src/styles/`: Directory for CSS files, processed by PostCSS.
-- `dist/`: Output directory for bundled and minified assets.
-- `webflow-snippet.html`: Snippet for Webflow with instructions for local and production asset loading.
-- `rollup.config.dev.js`: Rollup configuration for development.
-- `rollup.config.prod.js`: Rollup configuration for production builds.
+## Working on it
 
-## Scripts
-- `npm run dev`: Starts Rollup in watch mode for development.
-- `npm run server`: Runs a local HTTP server to serve assets.
-- `npm run build`: Builds production-ready assets (minified, optimized).
-- `npm run format`: Formats all code with Prettier.
-- `npm run tunnel`: For fixs Firefox.
+```bash
+npm install
+npm run dev       # rebuilds dist/ on change
+npm run server    # serves dist/ at http://127.0.0.1:8080
+```
 
-## Notes
-- The `webflow-snippet.html` file includes fallback logic to ensure assets load correctly even if the local server is unavailable during development.
-- Keep the commented reference URLs in `webflow-snippet.html` for easy switching between local and production environments.
+`webflow-snippet.html` shows how to point a Webflow page at the local server while developing.
 
-## License
-This project is licensed under the ISC License. See the `package.json` for details.
+### Checks
+
+```bash
+npm run format:check   # Prettier
+npm run lint           # ESLint (warnings are fine, errors fail)
+npm run build          # formats, then builds dist/ with Rollup
+npm test               # browser smoke tests against the built dist/
+```
+
+The smoke tests in `tests/` serve a small fixture page and the built `dist/main.js`, then drive it in Chromium with Playwright. They cover:
+
+- the footer signup and Join Us forms, with text, JSON, empty and error replies;
+- double-click protection, error messages linked to fields, and focus moving to the first invalid field;
+- the component loader handling several instances of a component;
+- the testimonial slider's keyboard and button labels.
+
+Every request to Make is intercepted and answered by the test, so **the tests never send anything to the real webhooks.** The first time, install the browser with `npx playwright install chromium`.
+
+GitHub Actions runs all four checks on every pull request. It also fails if `dist/` doesn't match a fresh build of `src/`.
+
+## Releasing a change
+
+1. Branch from `main`, make the change, then `npm run build` and commit both `src/` and `dist/`.
+2. Open a pull request and let CI pass. Merge with squash, and note the merge commit id.
+3. **Preview on the live site before publishing.** On any go2.org page, open the browser console and run:
+   ```js
+   let h = await fetch(location.href, { cache: 'no-store' }).then((r) => r.text())
+   h = h.replaceAll('<CURRENT_COMMIT>', '<NEW_COMMIT>')
+   document.open(); document.write(h); document.close()
+   ```
+   The page reloads with the new scripts. Nothing is published. When testing forms this way, stub `window.fetch` for `hook.us2.make.com` first so nothing real is submitted.
+4. In Webflow, open the footer custom code and replace the commit id **in both places**. Change nothing else.
+5. Before publishing, check for other unpublished changes in the Designer or CMS, and make sure they're meant to go live too. Publishing sends everything that's pending.
+6. Publish. Then load a few affected pages with a cache-busting query (for example `?v=2`) and confirm the script URL shows the new commit and the feature works.
+
+## Reverting
+
+Pick whichever is faster:
+
+- **Move the pin back.** Put the previous commit id back in both places in the footer and publish. The site is back to exactly what it ran before, within a minute or two. The pin history is below.
+- **Revert in git.** Run `git revert <merge commit>`, rebuild, open and merge a PR, then move the pin to the new commit.
+
+### Pin history
+
+| Commit    | What went live                                                        | PR  |
+| --------- | --------------------------------------------------------------------- | --- |
+| `29c14e3` | Repository moved here from `wonderup-agency/go2-map-demo@main`         | –   |
+| `58e8b2d` | Form replies parsed as text or JSON; no double submits                | #2  |
+| `37ed890` | Support bubble: headset swap removed                                  | #1  |
+| `a1e6920` | Loader runs every instance of a component, each one isolated          | #3  |
+| `49aae9a` | Accessible form errors and search result announcements                | #4  |
+| `062a0b0` | Smaller bundle, dead code removed                                     | #5  |
+| `de2d963` | Centers maps: breakpoint handling, safe links, no stale results       | #6  |
+| `e16bd1e` | Accessible tooltips, charts, state map, tabs, table of contents, slider | #7 |
+
+Add a row each time the pin moves.

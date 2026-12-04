@@ -1,1 +1,2 @@
-function t(){}export{t as default};
+function t() {}
+export { t as default }

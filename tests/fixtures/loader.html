@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <div data-component="social-share" id="s1">
+      <a social-share="facebook" href="#">fb</a><a social-share="x" href="#">x</a>
+    </div>
+    <div data-component="social-share" id="s2"><a social-share="linkedin" href="#">li</a></div>
+    <div data-component="email-subscribe" data-webhook="https://hook.us2.make.com/A">
+      <form>
+        <input name="email" /><button type="submit" data-form="submit-btn"><span class="button_text">Go</span></button>
+      </form>
+      <div class="w-form-done" style="display: none"></div>
+      <div class="w-form-fail" style="display: none"></div>
+    </div>
+    <div data-component="email-subscribe" data-webhook="https://hook.us2.make.com/B">
+      <form>
+        <input name="email" /><button type="submit" data-form="submit-btn"><span class="button_text">Go</span></button>
+      </form>
+      <div class="w-form-done" style="display: none"></div>
+      <div class="w-form-fail" style="display: none"></div>
+    </div>
+    <script type="module" src="/dist/main.js"></script>
+  </body>
+</html>
