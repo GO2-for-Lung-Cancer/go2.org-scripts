@@ -43,7 +43,13 @@ const c = (n, ok, x = '') => {
   }))
   c('fixed field loses aria-invalid and describedby', st2.first === null && st2.firstDesc === null, JSON.stringify(st2))
   c('focus moves to next invalid field', st2.focused === 'last-name', st2.focused)
-  await page.click('#footer button')
+  const links = await page.evaluate(() => ({
+    empty: document.querySelectorAll('#footer button[type=submit] a.item-link').length,
+    kept: document.querySelectorAll('#labelled-btn a.item-link').length,
+  }))
+  c('empty link inside the signup button is removed', links.empty === 0, JSON.stringify(links))
+  c('a labelled link inside a button is kept', links.kept === 1, JSON.stringify(links))
+  await page.click('#footer button[type=submit]')
   await page.waitForTimeout(200)
   const st3 = await page.evaluate(() => {
     const i = document.getElementById('footer-email')

@@ -41,7 +41,10 @@
     <div data-tag="footer" data-component="email-subscribe" data-webhook="https://hook.us2.make.com/FOOTER">
       <form id="footer" name="wf-form-Footer-Form" method="get">
         <input name="email" type="email" id="footer-email" />
-        <button type="submit" data-form="submit-btn"><span class="button_text">Sign up</span></button>
+        <button type="submit" data-form="submit-btn">
+          <span class="button_text">Sign up</span><a aria-label="" href="#" class="item-link w-inline-block"></a>
+        </button>
+        <button type="button" id="labelled-btn"><a aria-label="Keep me" href="#" class="item-link"></a></button>
       </form>
       <div class="w-form-done" style="display: none">Thanks</div>
       <div class="w-form-fail" style="display: none">Oops</div>

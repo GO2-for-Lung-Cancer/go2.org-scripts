@@ -1,3 +1,5 @@
+import { removeEmptyButtonLinks } from './utils/a11y.js'
+
 // Define components with their selectors and import functions
 const components = [
   {
@@ -174,6 +176,11 @@ async function loadComponent({ selector, importFn }) {
 }
 
 ;(async () => {
+  try {
+    removeEmptyButtonLinks()
+  } catch (error) {
+    console.error('Failed to clean up button links:', error)
+  }
   try {
     const module = await import('./components/global.js')
     if (typeof module.default === 'function') {

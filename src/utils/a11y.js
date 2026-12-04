@@ -50,3 +50,18 @@ export function describeChart(el, title, rows, unit = '%') {
   el.setAttribute('aria-hidden', 'true')
   el.insertAdjacentElement('afterend', wrap)
 }
+
+/**
+ * Webflow's Button component always renders an `a.item-link` inside the button.
+ * When the button is a real <button> (form submits, donate) that link is empty:
+ * no text, an empty label and href="#". Screen readers announce it as an unnamed
+ * link, keyboard users tab to it, and a link inside a button is invalid HTML.
+ * The <button> already does the job, so the placeholder link is removed.
+ */
+export function removeEmptyButtonLinks(root = document) {
+  root.querySelectorAll('button a.item-link').forEach((link) => {
+    const href = link.getAttribute('href')
+    const label = (link.getAttribute('aria-label') || '').trim()
+    if ((href === '#' || href === null || href === '') && !label && !link.textContent.trim()) link.remove()
+  })
+}
