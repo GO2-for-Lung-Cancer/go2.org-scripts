@@ -1,2 +1,4 @@
 *.md
 src/json/locations-src.json
+dist/
+package-lock.json

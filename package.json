@@ -1,10 +1,10 @@
 {
-  "name": "starter",
-  "author": "Napu 😎",
-  "description": "A minimal JavaScript starter project with Rollup, PostCSS, and optimized build tooling for modern web development.",
+  "name": "go2-org-scripts",
+  "author": "GO2 for Lung Cancer (originally built by Wonderup)",
+  "description": "Custom JavaScript for go2.org (Webflow): forms, centers maps, events, charts and glossary tooltips.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wonderup-agency/starter"
+    "url": "git+https://github.com/GO2-for-Lung-Cancer/go2.org-scripts"
   },
   "version": "1.0.0",
   "main": "dist/main.js",
@@ -14,24 +14,28 @@
     "build": "rollup --config rollup.config.prod.js",
     "prebuild": "prettier . --write",
     "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "lint": "eslint .",
+    "test": "node tests/run.cjs",
     "tunnel": "npx cloudflared tunnel --url http://127.0.0.1:8080"
   },
   "keywords": [
-    "javascript",
-    "starter",
-    "rollup",
-    "postcss",
-    "bundle"
+    "go2.org",
+    "webflow"
   ],
   "license": "ISC",
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@rollup/plugin-commonjs": "^28.0.6",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-replace": "^6.0.3",
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-url": "^8.0.2",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
     "http-server": "^14.1.1",
+    "playwright": "^1.63.0",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
     "rollup": "^4.47.1",
@@ -47,5 +51,6 @@
     "tippy.js": "^6.3.7",
     "validator": "^13.15.20"
   },
-  "type": "module"
+  "type": "module",
+  "private": true
 }

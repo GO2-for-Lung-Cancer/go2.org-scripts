@@ -1,6 +1,6 @@
 <!--
 Local: http://127.0.0.1:8080/main.js
-Production: https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main.js
+Production: https://cdn.jsdelivr.net/gh/GO2-for-Lung-Cancer/go2.org-scripts@<COMMIT>/dist/main.js
 -->
 
 <script
@@ -9,7 +9,7 @@ Production: https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main
   type="module"
   onerror="console.warn('Local JS main failed, loading fallback...'); 
            var s = document.createElement('script'); 
-           s.src = 'https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main.js'; 
+           s.src = 'https://cdn.jsdelivr.net/gh/GO2-for-Lung-Cancer/go2.org-scripts@<COMMIT>/dist/main.js'; 
            s.type = 'module'; 
            s.defer = true; 
            document.head.appendChild(s);"
@@ -32,7 +32,7 @@ Setup Instructions:
    - Retain the `onerror` attribute as-is to ensure fallback to the production CDN if the local server is unavailable.
 
 3. Production Deployment:
-   - Update the `src` attribute to the production CDN URL (e.g., https://cdn.jsdelivr.net/gh/wonderup-agency/your-repo@main/dist/main.js).
+   - Update the `src` attribute to the production CDN URL (e.g., https://cdn.jsdelivr.net/gh/GO2-for-Lung-Cancer/go2.org-scripts@<COMMIT>/dist/main.js).
    - Ensure the `onerror` attribute remains unchanged to provide a reliable fallback for end users.
 
 4. Best Practices:
