@@ -3,7 +3,6 @@
  * @param {HTMLElement} component
  */
 export default async function (component) {
-  console.log('button fixed test 1')
   // Motion config
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const DUR = prefersReduced ? 1 : 800
@@ -44,10 +43,9 @@ export default async function (component) {
   let menuItems = [phoneItem, mailItem].filter(Boolean)
 
   // Icon refs (data-button-fixed="icon-*")
-  const iconHeadset = component.querySelector('[data-button-fixed="icon-headset"]')
   const iconEmpathy = component.querySelector('[data-button-fixed="icon-empathy"]')
   const iconClose = component.querySelector('[data-button-fixed="icon-close"]')
-  const iconList = [iconHeadset, iconEmpathy, iconClose].filter(Boolean)
+  const iconList = [iconEmpathy, iconClose].filter(Boolean)
 
   // Icon helpers
   const hideIcon = (el) => {
@@ -65,11 +63,11 @@ export default async function (component) {
   const showOnlyIcon = (name) => {
     iconList.forEach(hideIcon)
     if (name === 'close') return showIcon(iconClose)
-    if (name === 'empathy') return showIcon(iconEmpathy)
-    return showIcon(iconHeadset)
+    return showIcon(iconEmpathy)
   }
   const setClosedIcon = () => {
-    showOnlyIcon(isSupportSuppressed() ? 'headset' : 'empathy')
+    // Closed state always shows the heart icon, whether or not the support pill was dismissed
+    showOnlyIcon('empathy')
     mainButton?.setAttribute('aria-expanded', 'false')
   }
   const setOpenIcon = () => {
