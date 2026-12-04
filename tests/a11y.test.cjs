@@ -49,6 +49,15 @@ const c = (n, ok, x = '') => {
   }))
   c('empty link inside the signup button is removed', links.empty === 0, JSON.stringify(links))
   c('a labelled link inside a button is kept', links.kept === 1, JSON.stringify(links))
+  const divLink = await page.evaluate(() => {
+    const a = document.querySelector('[data-component=join-us-form] [data-form=submit-btn] a.item-link')
+    return a && { label: a.getAttribute('aria-label'), role: a.getAttribute('role') }
+  })
+  c(
+    'empty link in a div submit button is named and kept',
+    divLink?.label === 'Subscribe' && divLink?.role === 'button',
+    JSON.stringify(divLink)
+  )
   await page.click('#footer button[type=submit]')
   await page.waitForTimeout(200)
   const st3 = await page.evaluate(() => {
