@@ -1,7 +1,8 @@
 import Swiper from 'swiper'
-import { Navigation, Autoplay } from 'swiper/modules'
+import { Navigation, Autoplay, A11y, Keyboard } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
+import 'swiper/css/a11y'
 
 export default function (component) {
   const root = component.closest('.testimonials_component') || document
@@ -11,11 +12,19 @@ export default function (component) {
   if (!nextArrow || !prevArrow) return
 
   new Swiper(component, {
-    modules: [Navigation, Autoplay],
+    modules: [Navigation, Autoplay, A11y, Keyboard],
     loop: true,
 
     slidesPerView: 1.1,
     spaceBetween: 24,
+
+    // Arrows become labelled buttons, slides get a role and position, and the
+    // arrow keys move the slider when it is in view.
+    a11y: {
+      prevSlideMessage: 'Previous testimonial',
+      nextSlideMessage: 'Next testimonial',
+    },
+    keyboard: { enabled: true, onlyInViewport: true },
 
     navigation: {
       nextEl: nextArrow,

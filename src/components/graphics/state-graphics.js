@@ -1,6 +1,7 @@
 import * as am5 from '@amcharts/amcharts5'
 import * as am5percent from '@amcharts/amcharts5/percent'
 import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { describeChart } from '../../utils/a11y.js'
 
 /**
  *
@@ -22,6 +23,12 @@ export default async function (component) {
       { category: label2, value: value2 },
     ]
 
+    describeChart(
+      el,
+      title || 'Chart',
+      data.map((d) => ({ label: d.category, value: d.value })),
+      ''
+    )
     createDonutChart({ element: el, title, data, color1, color2 })
   })
 
