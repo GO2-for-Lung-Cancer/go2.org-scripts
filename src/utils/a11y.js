@@ -57,7 +57,15 @@ function visibleText(el) {
   if (!el) return ''
   const copy = el.cloneNode(true)
   copy.querySelectorAll('.w-condition-invisible, script, style, svg, [aria-hidden="true"]').forEach((n) => n.remove())
-  return copy.textContent.replace(/\s+/g, ' ').trim()
+  // Join text nodes with spaces so separate blocks don't run together ("home.Learn more").
+  const parts = []
+  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) parts.push(walker.currentNode.nodeValue)
+  return parts
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .trim()
 }
 
 function hasName(link) {
