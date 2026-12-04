@@ -13,7 +13,8 @@ import {
   dependentFieldsForSelect,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -126,21 +127,21 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        if (validator.isEmpty(submitInputsData['full-name'] || '')) {
+        if (isEmpty(submitInputsData['full-name'] || '')) {
           errors.push({
             fieldName: 'full-name',
             error: 'Enter your full name.',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isEmail(submitInputsData['email'] || '')) {
+        if (!isEmail(submitInputsData['email'] || '')) {
           errors.push({
             fieldName: 'email',
             error: 'Enter a valid email address (example: name@email.com)',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (validator.isEmpty(submitInputsData['city'] || '')) {
+        if (isEmpty(submitInputsData['city'] || '')) {
           errors.push({
             fieldName: 'city',
             error: 'Enter a valid city name',
@@ -150,7 +151,7 @@ export default function (component) {
 
         if (
           'other-connection-to-cancer' in submitInputsData &&
-          validator.isEmpty(submitInputsData['other-connection-to-cancer'] || '')
+          isEmpty(submitInputsData['other-connection-to-cancer'] || '')
         ) {
           errors.push({
             fieldName: 'other-connection-to-cancer',
@@ -159,7 +160,7 @@ export default function (component) {
           })
         }
 
-        if (validator.isEmpty(submitInputsData['experience'] || '')) {
+        if (isEmpty(submitInputsData['experience'] || '')) {
           errors.push({
             fieldName: 'experience',
             error: 'Please tell us your experience with lung cancer.',
@@ -171,7 +172,7 @@ export default function (component) {
         const diagnosisDateWrapper = diagnosisDateInput.closest('[data-depends-on]')
         const validateDiagnosisDate = diagnosisDateWrapper.getAttribute('data-active') === 'true'
         const diagnosisDate = submitInputsData['diagnosis-date'] ?? ''
-        if (validateDiagnosisDate && validator.isEmpty(diagnosisDate)) {
+        if (validateDiagnosisDate && isEmpty(diagnosisDate)) {
           errors.push({
             fieldName: 'diagnosis-date',
             error: 'Enter the diangosis date',

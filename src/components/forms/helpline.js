@@ -10,7 +10,10 @@ import {
   hideForm,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
+import isPostalCode from 'validator/es/lib/isPostalCode'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -69,14 +72,14 @@ export default function (component) {
         switch (currentStepIndex) {
           case 0:
             // First step validations
-            if (validator.isEmpty(stepInputsData['HelpLine-Name'] || '')) {
+            if (isEmpty(stepInputsData['HelpLine-Name'] || '')) {
               errors.push({
                 fieldName: 'HelpLine-Name',
                 error: 'Enter your full name',
                 appendAt: '.multi-form14_field-wrapper',
               })
             }
-            if (!validator.isEmail(stepInputsData['HelpLine-Email'] || '')) {
+            if (!isEmail(stepInputsData['HelpLine-Email'] || '')) {
               errors.push({
                 fieldName: 'HelpLine-Email',
                 error: 'Enter a valid email address (example: name@email.com)',
@@ -84,7 +87,7 @@ export default function (component) {
               })
             }
             const phone = stepInputsData['HelpLine-Phone'] || ''
-            if (!validator.isMobilePhone(phone, 'any')) {
+            if (!isMobilePhone(phone, 'any')) {
               errors.push({
                 fieldName: 'HelpLine-Phone',
                 error: 'Enter a valid phone number (include area code)',
@@ -172,21 +175,21 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        // if (!validator.isPostalCode(String(submitInputsData?.['Phone-Buddy-Zip-Code'] || ''), 'any')) {
+        // if (!isPostalCode(String(submitInputsData?.['Phone-Buddy-Zip-Code'] || ''), 'any')) {
         //   errors.push('Enter a valid ZIP or postal code.')
         // }
 
-        // if ('Other-cancer-type' in submitInputsData && validator.isEmpty(submitInputsData['Other-cancer-type'] || '')) {
+        // if ('Other-cancer-type' in submitInputsData && isEmpty(submitInputsData['Other-cancer-type'] || '')) {
         //   errors.push('Tell us what type of cancer you have.')
         // }
 
-        // if ('Other-treatment' in submitInputsData && validator.isEmpty(submitInputsData['Other-treatment'] || '')) {
+        // if ('Other-treatment' in submitInputsData && isEmpty(submitInputsData['Other-treatment'] || '')) {
         //   errors.push('Specify the treatment you received.')
         // }
 
         // if (
         //   'Other-way-of-hearing-about-GO2' in submitInputsData &&
-        //   validator.isEmpty(submitInputsData['Other-way-of-hearing-about-GO2'] || '')
+        //   isEmpty(submitInputsData['Other-way-of-hearing-about-GO2'] || '')
         // ) {
         //   errors.push('Describe how you heard about GO2.')
         // }

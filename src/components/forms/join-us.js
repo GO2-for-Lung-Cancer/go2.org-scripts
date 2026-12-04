@@ -13,7 +13,9 @@ import {
   bindSubmit,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
 
 const DEFAULT_WEBHOOK = 'https://hook.us2.make.com/k96lr6zofh8eoy6mvchfk3qvjj5ru7zu'
 
@@ -42,28 +44,28 @@ export default function (component) {
         const data = await serializeInputs(formEl)
         const errors = []
 
-        if (validator.isEmpty((data['first-name'] || '').trim())) {
+        if (isEmpty((data['first-name'] || '').trim())) {
           errors.push({
             fieldName: 'first-name',
             error: 'Enter your first name.',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (validator.isEmpty((data['last-name'] || '').trim())) {
+        if (isEmpty((data['last-name'] || '').trim())) {
           errors.push({
             fieldName: 'last-name',
             error: 'Enter your last name.',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isEmail((data['email'] || '').trim())) {
+        if (!isEmail((data['email'] || '').trim())) {
           errors.push({
             fieldName: 'email',
             error: 'Enter a valid email address (example: name@email.com)',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isMobilePhone(data['phone'] || '', 'any')) {
+        if (!isMobilePhone(data['phone'] || '', 'any')) {
           errors.push({
             fieldName: 'phone',
             error: 'Enter a valid phone number (digits only, include area code)',

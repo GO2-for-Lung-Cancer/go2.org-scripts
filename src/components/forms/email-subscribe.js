@@ -12,7 +12,7 @@ import {
   linkError,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
 
 /**
  * Handles form submission for email-only subscribe forms (footer, banner, etc.).
@@ -44,7 +44,7 @@ export default function (component) {
 
         clearStepsErrors(formInstance)
 
-        if (!validator.isEmail(email)) {
+        if (!isEmail(email)) {
           const errorDiv = document.createElement('div')
           errorDiv.className = 'validation-error'
           errorDiv.textContent = 'Enter a valid email address'

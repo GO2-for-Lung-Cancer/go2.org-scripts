@@ -10,7 +10,9 @@ import {
   hideForm,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -47,14 +49,14 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        if (validator.isEmpty(submitInputsData['Including-GO2-Name'] || '')) {
+        if (isEmpty(submitInputsData['Including-GO2-Name'] || '')) {
           errors.push({
             fieldName: 'Including-GO2-Name',
             error: 'Enter your full name.',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isEmail(submitInputsData['Including-GO2-Email'] || '')) {
+        if (!isEmail(submitInputsData['Including-GO2-Email'] || '')) {
           errors.push({
             fieldName: 'Including-GO2-Email',
             error: 'Enter a valid email address (example: name@email.com)',
@@ -62,7 +64,7 @@ export default function (component) {
           })
         }
         const phone = submitInputsData['Including-GO2-Phone'] || ''
-        if (!validator.isMobilePhone(phone, 'any')) {
+        if (!isMobilePhone(phone, 'any')) {
           errors.push({
             fieldName: 'Including-GO2-Phone',
             error: 'Enter a valid phone number (digits only, include area code)',

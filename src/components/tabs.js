@@ -8,7 +8,6 @@ import { gsap } from 'gsap'
  * Header-only activation for better UX and to prevent accidental toggles.
  */
 export default function initTabs(component) {
-  console.log('test')
   const roots = toElements(component)
   if (!roots.length) return
 
@@ -342,27 +341,6 @@ function toElements(input) {
   if (window.NodeList && input instanceof NodeList) return Array.from(input)
   if (Array.isArray(input)) return /** @type {HTMLElement[]} */ (input)
   return []
-}
-function normalizeWrapperSlots(wrapper) {
-  const firstVisualItem = wrapper.querySelector('[data-tabs="visual-item"]')
-  const firstContentItem = wrapper.querySelector('[data-tabs="content-item"]')
-  const visualParent = firstVisualItem?.parentElement || null
-  const contentParent = firstContentItem?.parentElement || null
-  const move = (slot, sel, parent) => {
-    if (!slot) return
-    const dest = parent || slot.parentElement
-    if (!dest) return
-    Array.from(slot.querySelectorAll(sel)).forEach((n) => {
-      if (n.parentElement !== dest) dest.appendChild(n)
-    })
-    if (!slot.querySelector('[data-tabs="visual-item"], [data-tabs="content-item"]')) slot.remove()
-  }
-  wrapper
-    .querySelectorAll('[data-tabs="visual-slot"]')
-    .forEach((s) => move(s, '[data-tabs="visual-item"]', visualParent))
-  wrapper
-    .querySelectorAll('[data-tabs="links-slot"]')
-    .forEach((s) => move(s, '[data-tabs="content-item"]', contentParent))
 }
 function hardReset(wrapper) {
   const visuals = wrapper.querySelectorAll('[data-tabs="visual-item"]')

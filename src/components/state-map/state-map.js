@@ -6,7 +6,6 @@ import stateMapHtmlUrl from '../../state-map/state-map-element.html'
  * @param {HTMLElement} component
  */
 export default async function (component) {
-  console.log('test')
   // Avoid double-init if your component system can re-run
   if (component?.dataset?.stateMapInitialized === 'true') return
   if (component?.dataset) component.dataset.stateMapInitialized = 'true'

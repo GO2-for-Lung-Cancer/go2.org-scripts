@@ -7,7 +7,6 @@ const MAX_VIDEOS = 300
 
 export default async function (component) {
   console.log('[YouTube] Component init ✅', component)
-  console.log('test')
 
   const listEl = component.querySelector('[fs-youtubefeed-element="list"]')
   const templateItem = component.querySelector('[fs-youtubefeed-element="item"]')

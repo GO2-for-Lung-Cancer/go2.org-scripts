@@ -12,7 +12,10 @@ import {
   setupOtherFieldForSelect,
 } from '../../utils/functions'
 
-import validator from 'validator'
+import isEmail from 'validator/es/lib/isEmail'
+import isEmpty from 'validator/es/lib/isEmpty'
+import isMobilePhone from 'validator/es/lib/isMobilePhone'
+import isPostalCode from 'validator/es/lib/isPostalCode'
 
 /**
  * Handles form submission for a multi-step form component.
@@ -68,14 +71,14 @@ export default function (component) {
         const errors = []
 
         // Submit step validations
-        if (validator.isEmpty(submitInputsData['full-name'] || '')) {
+        if (isEmpty(submitInputsData['full-name'] || '')) {
           errors.push({
             fieldName: 'full-name',
             error: 'Enter your full name.',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isEmail(submitInputsData['email'] || '')) {
+        if (!isEmail(submitInputsData['email'] || '')) {
           errors.push({
             fieldName: 'email',
             error: 'Enter a valid email address (example: name@email.com)',
@@ -83,14 +86,14 @@ export default function (component) {
           })
         }
         const phone = submitInputsData['phone'] || ''
-        if (!validator.isMobilePhone(phone, 'any')) {
+        if (!isMobilePhone(phone, 'any')) {
           errors.push({
             fieldName: 'phone',
             error: 'Enter a valid phone number (digits only, include area code)',
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (!validator.isPostalCode(String(submitInputsData?.['zip-code'] || ''), 'any')) {
+        if (!isPostalCode(String(submitInputsData?.['zip-code'] || ''), 'any')) {
           errors.push({
             fieldName: 'zip-code',
             error: 'Enter a valid ZIP or postal code',
@@ -99,7 +102,7 @@ export default function (component) {
         }
         if (
           'other-connection-to-cancer' in submitInputsData &&
-          validator.isEmpty(submitInputsData['other-connection-to-cancer'] || '')
+          isEmpty(submitInputsData['other-connection-to-cancer'] || '')
         ) {
           errors.push({
             fieldName: 'other-connection-to-cancer',
@@ -107,10 +110,7 @@ export default function (component) {
             appendAt: '.multi-form14_field-wrapper',
           })
         }
-        if (
-          'hear-about-mom-other' in submitInputsData &&
-          validator.isEmpty(submitInputsData['hear-about-mom-other'] || '')
-        ) {
+        if ('hear-about-mom-other' in submitInputsData && isEmpty(submitInputsData['hear-about-mom-other'] || '')) {
           errors.push({
             fieldName: 'hear-about-mom-other',
             error: 'Tell us how you heard about GO2',

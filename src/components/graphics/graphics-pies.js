@@ -7,7 +7,6 @@ import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
  */
 
 export default async function (component) {
-  console.log('test')
   am5.addLicense('AM5C-5405-1606-1671-1138')
   document.querySelectorAll('[data-graphic]').forEach((el) => {
     const chartType = el.getAttribute('data-graphic-type') || 'pie'
