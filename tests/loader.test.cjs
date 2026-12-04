@@ -17,7 +17,7 @@ const { server, base } = serve('loader.html')
   const hrefs = await page.evaluate(() => {
     const opened = []
     window.open = (u) => opened.push(u)
-    document.querySelectorAll('[social-share]').forEach((a) => a.click())
+    document.querySelectorAll('[social-share]:not([href^="https"])').forEach((a) => a.click())
     return opened
   })
   await page.fill('[data-webhook$="/B"] input', 'b@example.com')
@@ -31,6 +31,9 @@ const { server, base } = serve('loader.html')
   }
   c('both social-share blocks initialized', hrefs.length === 3)
   c('second email-subscribe posts to its own webhook', reqs.length === 1 && reqs[0].endsWith('/B'))
+  const igLabel = await page.getAttribute('#ig', 'aria-label')
+  c('icon-only share link gets a name', igLabel === 'GO2 for Lung Cancer on Instagram')
+  c('share links with text keep no extra label', (await page.getAttribute('#s1 a', 'aria-label')) === null)
   c('no loader errors', errs.length === 0)
   await b.close()
   server.close()

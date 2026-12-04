@@ -1,4 +1,4 @@
-import { fixEmptyButtonLinks } from './utils/a11y.js'
+import { fixUnnamedLinks } from './utils/a11y.js'
 
 // Define components with their selectors and import functions
 const components = [
@@ -177,7 +177,7 @@ async function loadComponent({ selector, importFn }) {
 
 ;(async () => {
   try {
-    fixEmptyButtonLinks()
+    fixUnnamedLinks()
   } catch (error) {
     console.error('Failed to clean up button links:', error)
   }

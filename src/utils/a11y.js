@@ -51,29 +51,56 @@ export function describeChart(el, title, rows, unit = '%') {
   el.insertAdjacentElement('afterend', wrap)
 }
 
+const LABEL_MAX = 120
+
+function visibleText(el) {
+  if (!el) return ''
+  const copy = el.cloneNode(true)
+  copy.querySelectorAll('.w-condition-invisible, script, style, svg, [aria-hidden="true"]').forEach((n) => n.remove())
+  return copy.textContent.replace(/\s+/g, ' ').trim()
+}
+
+function hasName(link) {
+  if ((link.getAttribute('aria-label') || '').trim()) return true
+  if (link.getAttribute('aria-labelledby') || (link.getAttribute('title') || '').trim()) return true
+  if (link.textContent.trim()) return true
+  return [...link.querySelectorAll('img')].some((img) => (img.getAttribute('alt') || '').trim())
+}
+
 /**
- * Webflow's Button component always renders an `a.item-link` inside the button,
- * and when no link is set it is empty: no text, an empty label and href="#".
- * Screen readers announce it as an unnamed link.
- * - Inside a real <button> (footer signup, Donate) the link is also invalid HTML
- *   and an extra tab stop, and the <button> already does the job, so it is removed.
- * - Inside a div-based button (the Join Us submit) the link is the only thing a
- *   keyboard can reach, so it is kept and named after the button's text. On a form
- *   submit button it is also given role="button".
+ * Webflow's Button component and many cards use an empty `a.item-link` laid over
+ * the whole element as the clickable area. It has no text, so screen readers
+ * announce "link" with no name. This names each one after what it covers.
+ * - Inside a real <button> (footer signup, Donate) an empty placeholder link
+ *   (href="#") is invalid HTML and an extra tab stop, so it is removed.
+ * - Inside a div-based button or text link, it takes the button's text.
+ *   On a form submit button (Join Us) it also gets role="button".
+ * - On a card, it takes the card's visible heading, or else the card's text,
+ *   shortened. Text hidden by Webflow conditions is skipped.
  */
-export function fixEmptyButtonLinks(root = document) {
+export function fixUnnamedLinks(root = document) {
   root.querySelectorAll('a.item-link').forEach((link) => {
+    if (hasName(link)) return
     const href = link.getAttribute('href')
-    if (!(href === '#' || href === null || href === '')) return
-    if ((link.getAttribute('aria-label') || '').trim() || link.textContent.trim()) return
     if (link.closest('button')) {
-      link.remove()
+      if (href === '#' || href === null || href === '') link.remove()
       return
     }
-    const button = link.closest('.button')
-    const text = button?.querySelector('.button_text')?.textContent.trim()
-    if (!text) return
-    link.setAttribute('aria-label', text)
-    if (button.matches('[data-form="submit-btn"]')) link.setAttribute('role', 'button')
+    const parent = link.parentElement
+    if (!parent) return
+    const button = link.closest('.button, .button_text-link')
+    let label
+    if (button) {
+      label = visibleText(button.querySelector('.button_text') || button)
+    } else {
+      const heading = [...parent.querySelectorAll('h1, h2, h3, h4, h5, h6, [class*="heading"]')].find(
+        (h) => !h.closest('.w-condition-invisible') && visibleText(h)
+      )
+      label = visibleText(heading || parent)
+    }
+    if (!label) return
+    if (label.length > LABEL_MAX) label = label.slice(0, LABEL_MAX).replace(/\s+\S*$/, '') + '…'
+    link.setAttribute('aria-label', label)
+    if (button?.matches('[data-form="submit-btn"]')) link.setAttribute('role', 'button')
   })
 }

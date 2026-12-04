@@ -53,6 +53,14 @@ const c = (n, ok, x = '') => {
     const a = document.querySelector('[data-component=join-us-form] [data-form=submit-btn] a.item-link')
     return a && { label: a.getAttribute('aria-label'), role: a.getAttribute('role') }
   })
+  const cards = await page.evaluate(() =>
+    ['c-btn', 'c-card', 'c-logo'].map((id) => document.querySelector(`#${id} a.item-link`)?.getAttribute('aria-label'))
+  )
+  c(
+    'card links are named after the button, heading or visible text',
+    cards[0] === 'Learn more' && cards[1] === 'Free educational materials' && cards[2] === '23 and Me',
+    JSON.stringify(cards)
+  )
   c(
     'empty link in a div submit button is named and kept',
     divLink?.label === 'Subscribe' && divLink?.role === 'button',
