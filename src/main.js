@@ -107,23 +107,70 @@ const components = [
   // Add more components here
 ]
 
-async function loadComponent({ selector, importFn }) {
-  try {
-    let component = document.querySelectorAll(selector)
-    if (component.length === 0) return
-    const module = await importFn()
-    const componentName = importFn.name || 'unknown'
+// Modules that look up their own elements across the whole page (or already accept a NodeList)
+// are called once, exactly as before. Every other module expects a single element, so it is
+// called once per matching element; before, two matches on one page passed a NodeList and the
+// module silently did nothing or threw.
+const PAGE_SCOPED = new Set([
+  "[data-component='donation-form']",
+  "[data-component='join-us-form']",
+  "[data-component='helpline-form']",
+  "[data-component='phone-buddy-form']",
+  "[data-component='volunteer-phone-buddy-form']",
+  "[data-component='including-form']",
+  "[data-component='mind-over-matter-form']",
+  "[data-component='share-your-story-form']",
+  "[data-component='support-group-interest']",
+  "[data-component='email-subscribe']",
+  "[data-component='graphics-bars']",
+  "[data-component='graphics-pies']",
+  "[data-component='state-graphics']",
+  "[data-component='breadcrumbs']",
+  "[data-component='smoking-calculator']",
+  "[data-component='button-fixed']",
+  "[data-component='tabs']",
+])
 
-    if (typeof module.default === 'function') {
-      console.log(`Loading ${selector}`)
-      component = component.length > 1 ? component : component[0]
-      module.default(component)
-    } else {
-      console.warn(`No valid default function found in ${componentName}.js`)
-    }
+// The glossary scans the whole page, so it must run once; extra glossary blocks are ignored.
+const FIRST_ONLY = new Set(["[data-component='global-glossary']"])
+
+async function runSafely(selector, fn, arg) {
+  try {
+    await fn(arg)
   } catch (error) {
-    console.error(`Failed to load ${importFn.name || 'component'}:`, error)
+    console.error(`Failed to initialize ${selector}:`, error)
   }
+}
+
+async function loadComponent({ selector, importFn }) {
+  const elements = document.querySelectorAll(selector)
+  if (elements.length === 0) return
+
+  let module
+  try {
+    module = await importFn()
+  } catch (error) {
+    console.error(`Failed to load ${selector}:`, error)
+    return
+  }
+
+  if (typeof module.default !== 'function') {
+    console.warn(`No valid default function found for ${selector}`)
+    return
+  }
+
+  if (FIRST_ONLY.has(selector)) {
+    await runSafely(selector, module.default, elements[0])
+    return
+  }
+
+  if (PAGE_SCOPED.has(selector)) {
+    await runSafely(selector, module.default, elements.length > 1 ? elements : elements[0])
+    return
+  }
+
+  // One element's failure must not stop the others from initializing.
+  await Promise.all(Array.from(elements, (el) => runSafely(selector, module.default, el)))
 }
 
 ;(async () => {
