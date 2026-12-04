@@ -14,7 +14,7 @@ import { createPinElement, getPinImageUrl } from '../utils/map-pins.js'
 // =============================================================================
 
 // Where to fetch the list of facilities from (normalized, all categories)
-var API_URL = 'https://go2-worker.nahuel-eba.workers.dev/centers/pins'
+var API_URL = 'https://go2-api.go2lc.workers.dev/centers/pins'
 
 // Google Maps API key
 var GOOGLE_MAPS_API_KEY = 'AIzaSyDzjnzJImLe2q2uc8ziZYmQVPrI9TDukww'
